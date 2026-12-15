@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Messages — FindMeHouse</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="index.html" class="brand">
+        <div class="brand-title">Find<span>Me</span>House</div>
+        <div class="brand-sub">Direct property conversations</div>
+      </a>
+      <div class="top-actions">
+        <a href="account.html#notifications" class="icon-btn">🔔 <span class="badge-dot" id="notifDot"></span></a>
+        <a href="account.html" class="icon-btn" id="headerAuthBtn">Account</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="globalBanner" class="banner"></div>
+
+    <div class="card">
+      <h1 class="section-title">Messages</h1>
+      <p class="muted">Conversations between buyers/tenants and listers.</p>
+      <div id="threadsBox" style="margin-top:12px;"></div>
+    </div>
+
+    <div class="card" id="chatCard" style="display:none;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+        <div>
+          <strong id="chatPeer">Conversation</strong>
+          <div class="muted" id="chatListing"></div>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeChat()">Close</button>
+      </div>
+
+      <div id="chatMessages" style="margin-bottom:12px;"></div>
+
+      <form onsubmit="sendReply(event)">
+        <label for="replyInput">Message</label>
+        <input type="text" id="replyInput" required placeholder="Write your message..." />
+        <div style="margin-top:10px;">
+          <button type="submit" class="btn btn-primary btn-full">Send Message</button>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <nav class="bottom-nav">
+    <a href="index.html" class="nav-link" data-tab="explore"><span class="nav-icon">🧭</span><span>Explore</span></a>
+    <a href="requests.html" class="nav-link" data-tab="requests"><span class="nav-icon">📝</span><span>Requests</span></a>
+    <a href="lister.html" class="nav-link" data-tab="post"><span class="nav-icon">➕</span><span>Post</span></a>
+    <a href="messages.html" class="nav-link" data-tab="messages"><span class="nav-icon">💬</span><span>Messages</span></a>
+    <a href="account.html" class="nav-link" data-tab="profile"><span class="nav-icon">👤</span><span>Profile</span></a>
+  </nav>
+
+  <script src="app.js"></script>
+  <script>
+    const user = FMH.getUser();
+    let threads = [];
+    let activeThread = null;
+
+    FMH.initHeaderAndNav('messages');
+
+    if (!user) {
+      FMH.showBanner('Please sign up or log in to send and view messages.', true);
+      setTimeout(() => { window.location.href = 'account.html'; }, 1000);
+    } else {
+      initMessages();
+    }
+
+    async function initMessages() {
+      await loadThreads();
+
+      const pendingRaw = localStorage.getItem('fmh_pending_inquiry');
+      if (pendingRaw) {
+        localStorage.removeItem('fmh_pending_inquiry');
+        const p = JSON.parse(pendingRaw);
+        const participants = [user.userId, p.receiverId].sort();
+        const tid = `${p.listingId}__${participants[0]}__${participants[1]}`;
+        const existing = threads.find(t => t.threadId === tid);
+        activeThread = existing || {
+          threadId: tid,
+          listingId: p.listingId,
+          listingTitle: p.listingTitle,
+          otherPartyId: p.receiverId,
+          otherPartyName: p.receiverName,
+          messages: []
+        };
+        renderActiveChat();
+      }
+    }
+
+    async function loadThreads() {
+      const res = await FMH.get({ action: 'getMessages', userId: user.userId });
+      if (res.status === 'success') {
+        threads = res.threads || [];
+        renderThreads();
+      }
+    }
+
+    function renderThreads() {
+      const box = document.getElementById('threadsBox');
+      if (!threads.length) {
+        box.innerHTML = `<p class="muted">No messages yet. Open any listing on <a href="index.html">Explore</a> and tap Contact.</p>`;
+        return;
+      }
+      box.innerHTML = threads.map(t => `
+        <div class="thread-item" onclick="selectThread('${FMH.escapeHtml(t.threadId)}')">
+          <div style="display:flex; justify-content:space-between; gap:8px;">
+            <strong>${FMH.escapeHtml(t.otherPartyName)}</strong>
+            <span class="badge badge-neutral">${FMH.escapeHtml(t.listingTitle)}</span>
+          </div>
+          <p class="muted" style="margin-top:4px;">${FMH.escapeHtml(t.lastMessage)}</p>
+        </div>
+      `).join('');
+    }
+
+    function selectThread(threadId) {
+      activeThread = threads.find(t => t.threadId === threadId) || null;
+      renderActiveChat();
+    }
+
+    function renderActiveChat() {
+      if (!activeThread) return;
+      document.getElementById('chatCard').style.display = 'block';
+      document.getElementById('chatPeer').textContent = activeThread.otherPartyName;
+      document.getElementById('chatListing').textContent = `Property: ${activeThread.listingTitle}`;
+
+      const list = activeThread.messages || [];
+      document.getElementById('chatMessages').innerHTML = list.length ? list.map(m => {
+        const isMe = m.Sender_ID === user.userId;
+        return `
+          <div class="bubble ${isMe ? 'bubble-me' : 'bubble-them'}">
+            <div>${FMH.escapeHtml(m.Message_Text)}</div>
+            <div class="bubble-meta">${FMH.escapeHtml(m.Sender_Name)}</div>
+          </div>
+        `;
+      }).join('') : `<p class="muted">Start the conversation below.</p>`;
+    }
+
+    function closeChat() {
+      activeThread = null;
+      document.getElementById('chatCard').style.display = 'none';
+    }
+
+    async function sendReply(e) {
+      e.preventDefault();
+      if (!activeThread) return;
+      const input = document.getElementById('replyInput');
+      const text = input.value.trim();
+      if (!text) return;
+
+      const res = await FMH.post({
+        action: 'sendMessage',
+        threadId: activeThread.threadId,
+        listingId: activeThread.listingId,
+        listingTitle: activeThread.listingTitle,
+        senderId: user.userId,
+        senderName: user.fullName,
+        receiverId: activeThread.otherPartyId,
+        receiverName: activeThread.otherPartyName,
+        messageText: text
+      });
+
+      if (res.status === 'success') {
+        input.value = '';
+        await loadThreads();
+        selectThread(res.threadId || activeThread.threadId);
+      } else {
+        FMH.showBanner(res.message || 'Could not send message.', true);
+      }
+    }
+  </script>
+</body>
+</html>

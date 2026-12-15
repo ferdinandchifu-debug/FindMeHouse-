@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lister Portal — FindMeHouse</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="index.html" class="brand">
+        <div class="brand-title">Find<span>Me</span>House</div>
+        <div class="brand-sub">Landlord, Agent &amp; Attorney Portal</div>
+      </a>
+      <div class="top-actions">
+        <a href="account.html#notifications" class="icon-btn">🔔 <span class="badge-dot" id="notifDot"></span></a>
+        <a href="account.html" class="icon-btn" id="headerAuthBtn">Account</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="globalBanner" class="banner"></div>
+
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap;">
+        <div>
+          <h1 class="section-title" id="listerGreeting">Landlord &amp; Lister Portal</h1>
+          <p class="muted" id="listerSub">Manage your properties, track review status, and apply for verification.</p>
+        </div>
+        <span class="badge badge-neutral" id="listerBadgeText">Standard Account</span>
+      </div>
+
+      <div style="margin-top:12px; padding:12px; border-radius:12px; background:var(--orange-light); border:1px solid #ffd5b8;">
+        <strong style="color:var(--orange);">Get Verified Badge</strong>
+        <p class="muted" style="margin:4px 0 8px;">Verified owners, attorneys, and agents earn trusted badges across their listings.</p>
+        <button type="button" class="btn btn-orange btn-sm" onclick="toggleVerifyForm()">Apply for Verification</button>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box"><div class="stat-num" id="statActive">0</div><div class="stat-label">Active</div></div>
+        <div class="stat-box"><div class="stat-num" id="statPending">0</div><div class="stat-label">Pending Review</div></div>
+        <div class="stat-box"><div class="stat-num" id="statClosed">0</div><div class="stat-label">Rented / Sold</div></div>
+      </div>
+    </div>
+
+    <!-- Verification Form -->
+    <div class="card" id="verifyCard" style="display:none;">
+      <h2 class="section-title">Lister Verification Application</h2>
+      <p class="muted" id="feeInfo">Loading verification fee details...</p>
+      <form onsubmit="submitVerification(event)">
+        <label for="verRole">Listing As</label>
+        <select id="verRole">
+          <option value="Landlord">Landlord / Property Owner</option>
+          <option value="Attorney">Property Attorney / Law Firm</option>
+          <option value="Agent">Licensed Agent / Representative</option>
+        </select>
+
+        <label for="verIdRef">ID / CAC / Title Document Reference *</label>
+        <input type="text" id="verIdRef" required placeholder="e.g. NIN / CAC / Deed / Authorization" />
+
+        <label for="verAmount">Amount Paid (₦) *</label>
+        <input type="number" id="verAmount" required placeholder="e.g. 5000" />
+
+        <label for="verPayRef">Payment Reference / Sender Name *</label>
+        <input type="text" id="verPayRef" required placeholder="Transfer reference or sender name" />
+
+        <label for="verNotes">Notes</label>
+        <textarea id="verNotes" placeholder="Optional notes"></textarea>
+
+        <div style="margin-top:12px; display:flex; gap:8px;">
+          <button type="submit" class="btn btn-primary">Submit Verification</button>
+          <button type="button" class="btn btn-outline" onclick="toggleVerifyForm()">Cancel</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Post New Property Form -->
+    <div class="card">
+      <h2 class="section-title">Post a Property, Land or Shop</h2>
+      <p class="muted">Listings start in <strong>Pending Review</strong> until approved.</p>
+
+      <form id="postForm" onsubmit="submitListing(event)">
+        <div class="grid-2">
+          <div>
+            <label for="postIntent">Listing Type</label>
+            <select id="postIntent">
+              <option value="For Rent">For Rent</option>
+              <option value="For Sale">For Sale</option>
+            </select>
+          </div>
+          <div>
+            <label for="postCategory">Category</label>
+            <select id="postCategory" onchange="toggleShopRow()">
+              <option value="Apartments">Apartments</option>
+              <option value="Houses">Houses</option>
+              <option value="Shops">Shops</option>
+              <option value="Land">Land</option>
+              <option value="Commercial">Commercial</option>
+              <option value="Short Lets">Short Lets</option>
+            </select>
+          </div>
+        </div>
+
+        <label for="postTitle">Title *</label>
+        <input type="text" id="postTitle" required placeholder="e.g. 3-Bedroom Flat or Lock-Up Shop" />
+
+        <div class="grid-2">
+          <div>
+            <label for="postCity">Area / Town *</label>
+            <input type="text" id="postCity" required placeholder="e.g. Awada, Onitsha" />
+          </div>
+          <div>
+            <label for="postLandmark">Street / Landmark</label>
+            <input type="text" id="postLandmark" placeholder="e.g. Near Mgbemena Junction" />
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label for="postPrice">Price (₦) *</label>
+            <input type="number" id="postPrice" required placeholder="e.g. 650000" />
+          </div>
+          <div>
+            <label for="postBilling">Billing / Sale Term</label>
+            <select id="postBilling">
+              <option value="per year">per year</option>
+              <option value="per month">per month</option>
+              <option value="outright">outright</option>
+              <option value="per night">per night</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label for="postListedBy">Listed By (Name / Firm) *</label>
+            <input type="text" id="postListedBy" required placeholder="Owner, Attorney, or Agent" />
+          </div>
+          <div>
+            <label for="postListerRole">Lister Capacity</label>
+            <select id="postListerRole">
+              <option value="Landlord">Landlord</option>
+              <option value="Attorney">Attorney</option>
+              <option value="Agent">Agent</option>
+              <option value="Representative">Representative</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label for="postSize">Size (SQM / Plots)</label>
+            <input type="text" id="postSize" placeholder="e.g. 45 SQM" />
+          </div>
+          <div>
+            <label for="postImg">Photo URL (Optional)</label>
+            <input type="url" id="postImg" placeholder="https://..." />
+          </div>
+        </div>
+
+        <div id="shopRow" class="checkbox-row">
+          <input type="checkbox" id="postMainStreet" />
+          <label for="postMainStreet" style="margin:0;">Main Street Visibility</label>
+        </div>
+
+        <label for="postAmenities">Amenities / Features</label>
+        <input type="text" id="postAmenities" placeholder="e.g. Fenced, running water, prepaid meter" />
+
+        <label for="postDesc">Description</label>
+        <textarea id="postDesc" placeholder="Property details..."></textarea>
+
+        <div style="margin-top:14px;">
+          <button type="submit" class="btn btn-orange btn-full">Submit Listing for Review</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- My Listed Properties -->
+    <div class="card">
+      <h2 class="section-title">My Listed Properties</h2>
+      <div id="myListingsBox"><p class="muted">Sign in under Profile to view and manage your listings.</p></div>
+    </div>
+  </main>
+
+  <nav class="bottom-nav">
+    <a href="index.html" class="nav-link" data-tab="explore"><span class="nav-icon">🧭</span><span>Explore</span></a>
+    <a href="requests.html" class="nav-link" data-tab="requests"><span class="nav-icon">📝</span><span>Requests</span></a>
+    <a href="lister.html" class="nav-link" data-tab="post"><span class="nav-icon">➕</span><span>Post</span></a>
+    <a href="messages.html" class="nav-link" data-tab="messages"><span class="nav-icon">💬</span><span>Messages</span></a>
+    <a href="account.html" class="nav-link" data-tab="profile"><span class="nav-icon">👤</span><span>Profile</span></a>
+  </nav>
+
+  <script src="app.js"></script>
+  <script>
+    const user = FMH.getUser();
+    FMH.initHeaderAndNav('post');
+    loadFees();
+
+    if (user) {
+      document.getElementById('listerGreeting').textContent = `Welcome, ${user.fullName}`;
+      document.getElementById('listerBadgeText').textContent = user.badgeLabel || user.verified || 'Standard';
+      loadMyListings();
+    }
+
+    async function loadFees() {
+      try {
+        const res = await FMH.get({ action: 'getSettings' });
+        if (res.status === 'success' && res.settings) {
+          const s = res.settings;
+          document.getElementById('feeInfo').textContent =
+            `Landlord fee: ₦${Number(s.VERIFICATION_FEE_LANDLORD || 5000).toLocaleString()} • Agency/Attorney fee: ₦${Number(s.VERIFICATION_FEE_AGENCY || 15000).toLocaleString()}. ${s.PAYMENT_ACCOUNT_INFO || ''}`;
+        }
+      } catch (e) {}
+    }
+
+    function toggleShopRow() {
+      const cat = document.getElementById('postCategory').value;
+      document.getElementById('shopRow').style.display = (cat === 'Shops' || cat === 'Commercial') ? 'flex' : 'none';
+    }
+
+    function toggleVerifyForm() {
+      if (!user) {
+        FMH.showBanner('Please sign in first under Profile.', true);
+        setTimeout(() => { window.location.href = 'account.html'; }, 900);
+        return;
+      }
+      const card = document.getElementById('verifyCard');
+      card.style.display = card.style.display === 'none' ? 'block' : 'none';
+    }
+
+    async function submitVerification(e) {
+      e.preventDefault();
+      if (!user) return;
+      const res = await FMH.post({
+        action: 'submitVerification',
+        userId: user.userId,
+        fullName: user.fullName,
+        phone: user.phone,
+        listerRole: document.getElementById('verRole').value,
+        idOrCacRef: document.getElementById('verIdRef').value.trim(),
+        paymentAmount: document.getElementById('verAmount').value,
+        paymentReference: document.getElementById('verPayRef').value.trim(),
+        notes: document.getElementById('verNotes').value.trim()
+      });
+      if (res.status === 'success') {
+        document.getElementById('verifyCard').style.display = 'none';
+        FMH.showBanner(res.message);
+      } else {
+        FMH.showBanner(res.message || 'Submission failed.', true);
+      }
+    }
+
+    async function submitListing(e) {
+      e.preventDefault();
+      if (!user) {
+        FMH.showBanner('Please sign in first under Profile to post a listing.', true);
+        setTimeout(() => { window.location.href = 'account.html'; }, 900);
+        return;
+      }
+
+      const res = await FMH.post({
+        action: 'postListing',
+        listerId: user.userId,
+        listerPhone: user.phone,
+        intent: document.getElementById('postIntent').value,
+        category: document.getElementById('postCategory').value,
+        title: document.getElementById('postTitle').value.trim(),
+        cityArea: document.getElementById('postCity').value.trim(),
+        landmarkAddress: document.getElementById('postLandmark').value.trim(),
+        price: document.getElementById('postPrice').value,
+        billingCycle: document.getElementById('postBilling').value,
+        listedByName: document.getElementById('postListedBy').value.trim(),
+        listerRole: document.getElementById('postListerRole').value,
+        sizeSqm: document.getElementById('postSize').value.trim(),
+        imageUrls: document.getElementById('postImg').value.trim(),
+        mainStreetVisibility: document.getElementById('postMainStreet').checked,
+        amenities: document.getElementById('postAmenities').value.trim(),
+        description: document.getElementById('postDesc').value.trim()
+      });
+
+      if (res.status === 'success') {
+        document.getElementById('postForm').reset();
+        FMH.showBanner(res.message);
+        loadMyListings();
+      } else {
+        FMH.showBanner(res.message || 'Could not post listing.', true);
+      }
+    }
+
+    async function loadMyListings() {
+      const res = await FMH.get({ action: 'getMyListings', listerId: user.userId });
+      if (res.status !== 'success') return;
+      const s = res.stats || {};
+      document.getElementById('statActive').textContent = s.active || 0;
+      document.getElementById('statPending').textContent = s.pending || 0;
+      document.getElementById('statClosed').textContent = s.closed || 0;
+
+      const list = res.listings || [];
+      const box = document.getElementById('myListingsBox');
+      if (!list.length) {
+        box.innerHTML = `<p class="muted">No listings posted yet.</p>`;
+        return;
+      }
+      box.innerHTML = list.map(item => `
+        <div class="thread-item" style="cursor:default;">
+          <div style="display:flex; justify-content:space-between; gap:8px;">
+            <strong>${FMH.escapeHtml(item.Title)}</strong>
+            <span class="badge badge-neutral">${FMH.escapeHtml(item.Status)}</span>
+          </div>
+          <div class="muted">${FMH.escapeHtml(item.City_Area)} • ${FMH.formatPrice(item.Price)} ${FMH.escapeHtml(item.Billing_Cycle || '')}</div>
+          <div class="muted" style="margin-top:4px;">Views: ${item.Views_Count || 0} • Inquiries: ${item.Inquiries_Count || 0}</div>
+          ${item.Status !== 'Rented / Sold' ? `
+            <div style="margin-top:8px;">
+              <button type="button" class="btn btn-outline btn-sm" onclick="markClosed('${FMH.escapeHtml(item.Listing_ID)}')">Mark Rented / Sold</button>
+            </div>
+          ` : ''}
+        </div>
+      `).join('');
+    }
+
+    async function markClosed(listingId) {
+      const res = await FMH.post({
+        action: 'updateListing',
+        listingId,
+        listerId: user.userId,
+        status: 'Rented / Sold'
+      });
+      if (res.status === 'success') {
+        FMH.showBanner('Marked as Rented / Sold.');
+        loadMyListings();
+      }
+    }
+  </script>
+</body>
+</html>

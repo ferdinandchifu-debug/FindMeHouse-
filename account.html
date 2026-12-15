@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Account &amp; Profile — FindMeHouse</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="index.html" class="brand">
+        <div class="brand-title">Find<span>Me</span>House</div>
+        <div class="brand-sub">Account, profile &amp; notifications</div>
+      </a>
+      <div class="top-actions">
+        <a href="account.html#notifications" class="icon-btn">🔔 <span class="badge-dot" id="notifDot"></span></a>
+        <a href="index.html" class="icon-btn">🔖 <span id="savedCountBadge">0</span></a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="globalBanner" class="banner"></div>
+
+    <!-- Profile Summary (When Logged In) -->
+    <div class="card" id="profileCard" style="display:none;">
+      <h1 class="section-title" id="pName">Name</h1>
+      <p class="muted" id="pMeta">Role • Phone</p>
+      <div style="margin-top:8px;"><span class="badge badge-verified" id="pBadge">Standard</span></div>
+
+      <div class="stats-grid">
+        <div class="stat-box"><div class="stat-num" id="pSaved">0</div><div class="stat-label">Saved</div></div>
+        <div class="stat-box"><div class="stat-num" id="pReq">0</div><div class="stat-label">Requests</div></div>
+        <div class="stat-box"><div class="stat-num" id="pChats">0</div><div class="stat-label">Chats</div></div>
+      </div>
+
+      <button type="button" class="btn btn-outline btn-sm" onclick="logout()">Log Out</button>
+    </div>
+
+    <!-- Sign Up / Log In -->
+    <div class="card">
+      <div class="segmented">
+        <button type="button" class="seg-btn active" id="btnShowSignup" onclick="setMode('signup')">Sign Up</button>
+        <button type="button" class="seg-btn" id="btnShowLogin" onclick="setMode('login')">Log In</button>
+        <a href="index.html" class="seg-btn">Browse</a>
+      </div>
+
+      <form id="signupForm" onsubmit="doSignup(event)">
+        <h2 class="section-title">Create Account</h2>
+        <p class="muted">Register as a Buyer/Tenant or as a Landlord, Agent, or Attorney.</p>
+
+        <label for="regRole">Account Role</label>
+        <select id="regRole">
+          <option value="Buyer / Tenant">Buyer / Tenant</option>
+          <option value="Landlord">Landlord / Owner</option>
+          <option value="Agent">Agent / Representative</option>
+          <option value="Attorney">Property Attorney</option>
+        </select>
+
+        <label for="regName">Full Name (or Firm/Agency Name) *</label>
+        <input type="text" id="regName" required placeholder="Your full name" />
+
+        <label for="regPhone">Phone / WhatsApp Number *</label>
+        <input type="tel" id="regPhone" required placeholder="0803..." />
+
+        <label for="regEmail">Email Address</label>
+        <input type="email" id="regEmail" placeholder="you@example.com" />
+
+        <label for="regPass">Password *</label>
+        <input type="password" id="regPass" required placeholder="Create a password" />
+
+        <div style="margin-top:14px;">
+          <button type="submit" class="btn btn-primary btn-full">Create Account</button>
+        </div>
+      </form>
+
+      <form id="loginForm" style="display:none;" onsubmit="doLogin(event)">
+        <h2 class="section-title">Log In</h2>
+        <p class="muted">Sign in with your phone number or email.</p>
+
+        <label for="loginId">Phone or Email *</label>
+        <input type="text" id="loginId" required placeholder="0803... or you@example.com" />
+
+        <label for="loginPass">Password *</label>
+        <input type="password" id="loginPass" required placeholder="Your password" />
+
+        <div style="margin-top:14px;">
+          <button type="submit" class="btn btn-navy btn-full">Log In</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Notifications -->
+    <div class="card" id="notifications">
+      <h2 class="section-title">Notifications</h2>
+      <div id="notifList"><p class="muted">Sign in to view notifications.</p></div>
+    </div>
+  </main>
+
+  <nav class="bottom-nav">
+    <a href="index.html" class="nav-link" data-tab="explore"><span class="nav-icon">🧭</span><span>Explore</span></a>
+    <a href="requests.html" class="nav-link" data-tab="requests"><span class="nav-icon">📝</span><span>Requests</span></a>
+    <a href="lister.html" class="nav-link" data-tab="post"><span class="nav-icon">➕</span><span>Post</span></a>
+    <a href="messages.html" class="nav-link" data-tab="messages"><span class="nav-icon">💬</span><span>Messages</span></a>
+    <a href="account.html" class="nav-link" data-tab="profile"><span class="nav-icon">👤</span><span>Profile</span></a>
+  </nav>
+
+  <script src="app.js"></script>
+  <script>
+    let user = FMH.getUser();
+    FMH.initHeaderAndNav('profile');
+    renderProfileState();
+
+    function setMode(mode) {
+      document.getElementById('btnShowSignup').classList.toggle('active', mode === 'signup');
+      document.getElementById('btnShowLogin').classList.toggle('active', mode === 'login');
+      document.getElementById('signupForm').style.display = mode === 'signup' ? 'block' : 'none';
+      document.getElementById('loginForm').style.display = mode === 'login' ? 'block' : 'none';
+    }
+
+    async function doSignup(e) {
+      e.preventDefault();
+      const res = await FMH.post({
+        action: 'register',
+        role: document.getElementById('regRole').value,
+        fullName: document.getElementById('regName').value.trim(),
+        phone: document.getElementById('regPhone').value.trim(),
+        email: document.getElementById('regEmail').value.trim(),
+        password: document.getElementById('regPass').value
+      });
+
+      if (res.status === 'success' && res.user) {
+        user = res.user;
+        FMH.setUser(user);
+        FMH.initHeaderAndNav('profile');
+        renderProfileState();
+        FMH.showBanner('Account created successfully.');
+      } else {
+        FMH.showBanner(res.message || 'Registration failed.', true);
+      }
+    }
+
+    async function doLogin(e) {
+      e.preventDefault();
+      const res = await FMH.post({
+        action: 'login',
+        identifier: document.getElementById('loginId').value.trim(),
+        password: document.getElementById('loginPass').value
+      });
+
+      if (res.status === 'success' && res.user) {
+        user = res.user;
+        FMH.setUser(user);
+        FMH.initHeaderAndNav('profile');
+        renderProfileState();
+        FMH.showBanner('Logged in successfully.');
+      } else {
+        FMH.showBanner(res.message || 'Login failed.', true);
+      }
+    }
+
+    function logout() {
+      user = null;
+      FMH.setUser(null);
+      FMH.initHeaderAndNav('profile');
+      renderProfileState();
+      FMH.showBanner('Logged out.');
+    }
+
+    async function renderProfileState() {
+      const card = document.getElementById('profileCard');
+      if (!user) {
+        card.style.display = 'none';
+        document.getElementById('notifList').innerHTML = `<p class="muted">Sign in to view notifications.</p>`;
+        return;
+      }
+
+      card.style.display = 'block';
+      document.getElementById('pName').textContent = user.fullName;
+      document.getElementById('pMeta').textContent = `${user.role} • ${user.phone}`;
+      document.getElementById('pBadge').textContent = user.badgeLabel || user.verified || 'Standard';
+
+      try {
+        const [act, saved, notif] = await Promise.all([
+          FMH.get({ action: 'getUserActivity', userId: user.userId }),
+          FMH.get({ action: 'getSavedListings', userId: user.userId }),
+          FMH.get({ action: 'getNotifications', userId: user.userId })
+        ]);
+
+        if (act.status === 'success' && act.counts) {
+          document.getElementById('pReq').textContent = act.counts.requests || 0;
+          document.getElementById('pChats').textContent = act.counts.threads || 0;
+        }
+        if (saved.status === 'success' && Array.isArray(saved.savedIds)) {
+          FMH.setSavedIds(saved.savedIds);
+          document.getElementById('pSaved').textContent = saved.savedIds.length;
+          document.getElementById('savedCountBadge').textContent = saved.savedIds.length;
+        }
+        if (notif.status === 'success') {
+          const list = notif.notifications || [];
+          document.getElementById('notifList').innerHTML = list.length ? list.map(n => `
+            <div class="thread-item" style="cursor:default;">
+              <strong>${FMH.escapeHtml(n.Title)}</strong>
+              <p class="muted" style="margin-top:3px;">${FMH.escapeHtml(n.Body)}</p>
+            </div>
+          `).join('') : `<p class="muted">No notifications yet.</p>`;
+
+          if ((notif.unreadCount || 0) > 0) {
+            FMH.post({ action: 'markNotificationRead', userId: user.userId }).catch(() => {});
+            document.getElementById('notifDot').classList.remove('show');
+          }
+        }
+      } catch (e) {}
+    }
+  </script>
+</body>
+</html>
