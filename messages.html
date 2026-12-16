@@ -1,64 +1,329 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Messages — FindMeHouse</title>
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <header class="hero-header">
-    <div class="top-bar">
-      <a class="brand-lockup" href="index.html">
-        <div class="brand-badge">💬</div>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="index.html" class="brand">
+        <div class="brand-mark">💬</div>
         <div>
-          <div class="brand-title">Direct Messages</div>
-          <div class="brand-sub">Chat directly with house listers and seekers</div>
+          <div class="brand-title">Find<span>Me</span>House</div>
+          <div class="brand-sub">Direct property conversations</div>
         </div>
       </a>
-      <a class="icon-chip" href="account.html">👤 <span class="js-account-label">Account</span></a>
+      <div class="top-actions">
+        <a href="account.html#notifications" class="icon-btn">🔔 <span class="badge-dot" id="notifDot"></span></a>
+        <a href="account.html" class="icon-btn" id="headerAuthBtn">Account</a>
+      </div>
     </div>
-    <h1 class="hero-title">Conversations</h1>
-    <p class="hero-copy">Ask about houses, inspect details, or coordinate viewings directly.</p>
-    <div class="hero-accent-line"></div>
   </header>
 
-  <main class="page-container">
-    <div id="messagesAuthGuard" class="alert-banner alert-error hidden">
-      Please sign in on the <a href="account.html" style="text-decoration:underline;">Profile</a> tab to send and read messages.
+  <section class="hero-banner">
+    <div class="hero-inner">
+      <h1 class="hero-title">Find your next <span>House</span></h1>
+      <p class="hero-sub">Browse available flats, self-con, apartments, homes, lands, and shops or open the lister portal to post and manage properties.</p>
+      <div class="hero-accent"></div>
     </div>
+  </section>
 
-    <div id="threadsListCard" class="card">
-      <div id="threadsList"></div>
-    </div>
+  <main class="container">
+    <div id="globalBanner" class="banner"></div>
 
-    <div id="activeChatCard" class="card hidden">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--border-light);padding-bottom:10px;margin-bottom:8px;">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
         <div>
-          <div id="chatPartnerTitle" style="font-weight:800;font-size:1rem;color:var(--navy-dark);"></div>
-          <div id="chatSubjectSub" style="font-size:0.78rem;color:var(--text-muted);"></div>
+          <h2 class="section-title" style="margin-bottom:2px;">Conversations</h2>
+          <p class="muted">Live updates every few seconds • Tap a thread to open chat</p>
         </div>
-        <button type="button" id="backToThreadsBtn" class="btn btn-outline" style="padding:7px 12px;font-size:0.8rem;">← Back</button>
+        <span class="badge badge-neutral" id="liveSyncBadge">Live Sync Active</span>
+      </div>
+      <div id="threadsBox" style="margin-top:12px;"></div>
+    </div>
+
+    <div class="card" id="chatCard" style="display:none;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+        <div>
+          <strong id="chatPeer" style="font-size:1.05rem; color:var(--navy);">Conversation</strong>
+          <div class="muted" id="chatListing"></div>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeChat()">Close</button>
       </div>
 
-      <div id="typingIndicator" style="font-size:0.76rem;color:var(--teal-dark);min-height:18px;margin-bottom:4px;"></div>
-      <div id="chatMessagesBox" class="chat-messages-box"></div>
+      <div class="chat-feed" id="chatMessages"></div>
+      <div class="typing-indicator" id="typingIndicator"></div>
 
-      <form id="chatSendForm" style="display:flex;gap:8px;">
-        <input type="text" id="chatInput" class="form-control" placeholder="Write a message..." required>
-        <button type="submit" class="btn btn-teal">Send</button>
+      <form onsubmit="sendReply(event)">
+        <label for="replyInput">Message</label>
+        <input
+          type="text"
+          id="replyInput"
+          required
+          placeholder="Write your message..."
+          oninput="handleLocalTyping()"
+        />
+        <div style="margin-top:10px;">
+          <button type="submit" class="btn btn-primary btn-full">Send Message</button>
+        </div>
       </form>
     </div>
   </main>
 
   <nav class="bottom-nav">
-    <a class="nav-item" href="index.html"><span>🏠</span><span>Explore</span></a>
-    <a class="nav-item" href="requests.html"><span>📋</span><span>Requests</span></a>
-    <div class="nav-post-wrap"><a class="nav-post-btn" href="lister.html" aria-label="Post a House">+</a></div>
-    <a class="nav-item active" href="messages.html"><span>💬</span><span>Messages</span></a>
-    <a class="nav-item" href="account.html"><span>👤</span><span>Profile</span></a>
+    <a href="index.html" class="nav-link" data-tab="explore"><span class="nav-icon">🧭</span><span>Explore</span></a>
+    <a href="requests.html" class="nav-link" data-tab="requests"><span class="nav-icon">📝</span><span>Requests</span></a>
+    <a href="lister.html" class="nav-link" data-tab="post"><span class="nav-icon">+</span><span>Post</span></a>
+    <a href="messages.html" class="nav-link" data-tab="messages"><span class="nav-icon">💬</span><span>Messages</span></a>
+    <a href="account.html" class="nav-link" data-tab="profile"><span class="nav-icon">👤</span><span>Profile</span></a>
   </nav>
 
   <script src="app.js"></script>
+  <script>
+    const user = FMH.getUser();
+    let threads = [];
+    let activeThreadId = null;
+    let pollTimer = null;
+    let typingResetTimer = null;
+    let lastTypingBroadcast = 0;
+
+    FMH.initHeaderAndNav('messages');
+
+    if (!user) {
+      FMH.showBanner('Please sign up or log in to send and view messages.', true);
+      setTimeout(() => { window.location.href = 'account.html'; }, 1000);
+    } else {
+      initMessages();
+    }
+
+    function getReadMapKey() {
+      return `fmh_read_threads_${user.userId}`;
+    }
+
+    function getReadTimestamps() {
+      try {
+        return JSON.parse(localStorage.getItem(getReadMapKey()) || '{}');
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function markThreadSeenLocally(thread) {
+      if (!thread) return;
+      const map = getReadTimestamps();
+      map[thread.threadId] = thread.lastTimestamp || new Date().toISOString();
+      localStorage.setItem(getReadMapKey(), JSON.stringify(map));
+    }
+
+    function isThreadUnread(thread) {
+      if (!thread || !thread.messages || !thread.messages.length) return false;
+      const lastMsg = thread.messages[thread.messages.length - 1];
+      if (lastMsg.Sender_ID === user.userId) return false;
+      if (activeThreadId === thread.threadId) return false;
+      if (String(lastMsg.Read_Status || '').toLowerCase() === 'read') return false;
+
+      const seenTs = getReadTimestamps()[thread.threadId];
+      if (!seenTs) return true;
+      return new Date(lastMsg.Timestamp) > new Date(seenTs);
+    }
+
+    function isPeerTyping(threadId) {
+      try {
+        const raw = localStorage.getItem(`fmh_peer_typing_${threadId}`);
+        if (!raw) return false;
+        const parsed = JSON.parse(raw);
+        return parsed.senderId !== user.userId && (Date.now() - parsed.at < 3500);
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function handleLocalTyping() {
+      if (!activeThreadId) return;
+      const now = Date.now();
+      localStorage.setItem(`fmh_peer_typing_${activeThreadId}`, JSON.stringify({
+        senderId: user.userId,
+        senderName: user.fullName,
+        at: now
+      }));
+      if (now - lastTypingBroadcast > 2500) {
+        lastTypingBroadcast = now;
+        FMH.post({
+          action: 'sendTyping',
+          threadId: activeThreadId,
+          userId: user.userId,
+          userName: user.fullName
+        }).catch(() => {});
+      }
+    }
+
+    function refreshTypingUI() {
+      const el = document.getElementById('typingIndicator');
+      if (!el || !activeThreadId) return;
+      const active = threads.find(t => t.threadId === activeThreadId);
+      const peerName = active ? active.otherPartyName : 'User';
+      el.textContent = isPeerTyping(activeThreadId) ? `${peerName} is typing...` : '';
+    }
+
+    async function initMessages() {
+      await loadThreads();
+
+      const pendingRaw = localStorage.getItem('fmh_pending_inquiry');
+      if (pendingRaw) {
+        localStorage.removeItem('fmh_pending_inquiry');
+        const p = JSON.parse(pendingRaw);
+        const participants = [user.userId, p.receiverId].sort();
+        const tid = `${p.listingId}__${participants[0]}__${participants[1]}`;
+        const existing = threads.find(t => t.threadId === tid);
+        if (!existing) {
+          threads.unshift({
+            threadId: tid,
+            listingId: p.listingId,
+            listingTitle: p.listingTitle,
+            otherPartyId: p.receiverId,
+            otherPartyName: p.receiverName,
+            lastMessage: 'Start a new property inquiry below.',
+            lastTimestamp: new Date().toISOString(),
+            messages: []
+          });
+        }
+        selectThread(tid);
+      }
+
+      pollTimer = setInterval(async () => {
+        await loadThreads(true);
+        refreshTypingUI();
+      }, 4000);
+    }
+
+    async function loadThreads(silent = false) {
+      try {
+        const res = await FMH.get({ action: 'getMessages', userId: user.userId });
+        if (res.status === 'success') {
+          threads = res.threads || [];
+          if (activeThreadId) {
+            const current = threads.find(t => t.threadId === activeThreadId);
+            if (current) markThreadSeenLocally(current);
+          }
+          renderThreads();
+          if (activeThreadId) renderActiveChat(true);
+        }
+      } catch (e) {
+        if (!silent) FMH.showBanner('Unable to refresh messages.', true);
+      }
+    }
+
+    function renderThreads() {
+      const box = document.getElementById('threadsBox');
+      if (!threads.length) {
+        box.innerHTML = `<p class="muted">No messages yet. Open any listing on <a href="index.html">Explore</a> and tap Contact.</p>`;
+        return;
+      }
+      box.innerHTML = threads.map(t => {
+        const unread = isThreadUnread(t);
+        const isSelected = t.threadId === activeThreadId;
+        const typingNote = isPeerTyping(t.threadId) ? `<span style="color:var(--teal); font-weight:700;">Typing... • </span>` : '';
+        return `
+          <div class="thread-item ${unread ? 'unread-thread' : ''} ${isSelected ? 'active-thread' : ''}" onclick="selectThread('${FMH.escapeHtml(t.threadId)}')">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <strong>${FMH.escapeHtml(t.otherPartyName)}</strong>
+              <div style="display:flex; align-items:center; gap:6px;">
+                ${unread ? `<span class="unread-pill">Unread</span>` : ''}
+                <span class="badge badge-neutral">${FMH.escapeHtml(t.listingTitle)}</span>
+              </div>
+            </div>
+            <p class="muted" style="margin-top:4px;">${typingNote}${FMH.escapeHtml(t.lastMessage)}</p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectThread(threadId) {
+      activeThreadId = threadId;
+      const t = threads.find(x => x.threadId === threadId);
+      if (t) {
+        markThreadSeenLocally(t);
+        FMH.post({ action: 'markThreadRead', threadId: t.threadId, userId: user.userId }).catch(() => {});
+      }
+      renderThreads();
+      renderActiveChat();
+    }
+
+    function renderActiveChat(preserveScroll = false) {
+      const activeThread = threads.find(t => t.threadId === activeThreadId);
+      if (!activeThread) return;
+
+      document.getElementById('chatCard').style.display = 'block';
+      document.getElementById('chatPeer').textContent = activeThread.otherPartyName;
+      document.getElementById('chatListing').textContent = `Property: ${activeThread.listingTitle}`;
+
+      const feed = document.getElementById('chatMessages');
+      const prevScroll = feed.scrollTop;
+      const list = activeThread.messages || [];
+
+      feed.innerHTML = list.length ? list.map(m => {
+        const isMe = m.Sender_ID === user.userId;
+        const isRead = String(m.Read_Status || '').toLowerCase() === 'read';
+        const receiptHtml = isMe
+          ? `<span class="${isRead ? 'receipt-read' : 'receipt-single'}" title="${isRead ? 'Read' : 'Sent'}">${isRead ? '✓✓' : '✓'}</span>`
+          : '';
+        return `
+          <div class="bubble ${isMe ? 'bubble-me' : 'bubble-them'}">
+            <div>${FMH.escapeHtml(m.Message_Text)}</div>
+            <div class="bubble-meta">
+              <span>${FMH.escapeHtml(m.Sender_Name)}</span>
+              ${receiptHtml}
+            </div>
+          </div>
+        `;
+      }).join('') : `<p class="muted">Start the conversation below.</p>`;
+
+      if (preserveScroll) feed.scrollTop = prevScroll;
+      else feed.scrollTop = feed.scrollHeight;
+
+      refreshTypingUI();
+    }
+
+    function closeChat() {
+      activeThreadId = null;
+      document.getElementById('chatCard').style.display = 'none';
+      renderThreads();
+    }
+
+    async function sendReply(e) {
+      e.preventDefault();
+      const activeThread = threads.find(t => t.threadId === activeThreadId);
+      if (!activeThread) return;
+      const input = document.getElementById('replyInput');
+      const text = input.value.trim();
+      if (!text) return;
+
+      localStorage.removeItem(`fmh_peer_typing_${activeThread.threadId}`);
+      clearTimeout(typingResetTimer);
+
+      const res = await FMH.post({
+        action: 'sendMessage',
+        threadId: activeThread.threadId,
+        listingId: activeThread.listingId,
+        listingTitle: activeThread.listingTitle,
+        senderId: user.userId,
+        senderName: user.fullName,
+        receiverId: activeThread.otherPartyId,
+        receiverName: activeThread.otherPartyName,
+        messageText: text
+      });
+
+      if (res.status === 'success') {
+        input.value = '';
+        await loadThreads();
+        selectThread(res.threadId || activeThread.threadId);
+      } else {
+        FMH.showBanner(res.message || 'Could not send message.', true);
+      }
+    }
+  </script>
 </body>
 </html>
