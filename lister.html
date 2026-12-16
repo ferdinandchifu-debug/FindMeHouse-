@@ -1,132 +1,132 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>List a House — FindMeHouse</title>
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <header class="hero-header">
-    <div class="top-bar">
-      <a class="brand-lockup" href="index.html">
-        <div class="brand-badge">🔑</div>
-        <div>
-          <div class="brand-title">Lister Portal</div>
-          <div class="brand-sub">Post houses, flats, shops, warehouses &amp; land</div>
-        </div>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="index.html" class="brand">
+        <div class="brand-title">Find<span>Me</span>House</div>
+        <div class="brand-sub">Lister portal &amp; property submissions</div>
       </a>
-      <a class="icon-chip" href="account.html">👤 <span class="js-account-label">Account</span></a>
+      <div class="top-actions">
+        <a href="account.html#notifications" class="icon-btn">🔔 <span class="badge-dot" id="notifDot"></span></a>
+        <a href="index.html" class="icon-btn">🔖 <span id="savedCountBadge">0</span></a>
+      </div>
     </div>
-    <h1 class="hero-title">List a House or Property</h1>
-    <p class="hero-copy">Upload photos or a short walkthrough video and submit your house for review.</p>
-    <div class="hero-accent-line"></div>
   </header>
 
-  <main class="page-container">
-    <div id="listerAuthNotice" class="alert-banner alert-error hidden">
+  <section class="hero-banner">
+    <div class="hero-inner">
+      <h1 class="hero-title">Find your next <span>House</span></h1>
+      <p class="hero-sub">Upload photos or a short walkthrough video and submit your house for review.</p>
+      <div class="hero-accent"></div>
+    </div>
+  </section>
+
+  <main class="container">
+    <div id="globalBanner" class="banner"></div>
+
+    <div id="listerAuthNotice" class="banner show banner-err" style="display:none;">
       You are not signed in yet. <a href="account.html" style="text-decoration:underline;">Sign in or create an account on Profile</a> so your house links to your contact details.
     </div>
 
-    <div id="listerAlert" class="hidden"></div>
-
-    <div class="stats-grid">
-      <div class="stat-box">
-        <div id="statTotal" class="stat-num">0</div>
-        <div class="stat-label">Total Houses</div>
-      </div>
-      <div class="stat-box">
-        <div id="statApproved" class="stat-num">0</div>
-        <div class="stat-label">Approved</div>
-      </div>
-      <div class="stat-box">
-        <div id="statPending" class="stat-num">0</div>
-        <div class="stat-label">Pending</div>
-      </div>
-    </div>
+    <div id="listerAlert" class="banner"></div>
 
     <div class="card">
+      <h2 class="section-title">List a House or Property</h2>
+      <p class="muted">Post houses, flats, shops, warehouses &amp; land.</p>
+
+      <div class="stats-grid" style="margin-bottom:16px;">
+        <div class="stat-box">
+          <div id="statTotal" class="stat-num">0</div>
+          <div class="stat-label">Total Houses</div>
+        </div>
+        <div class="stat-box">
+          <div id="statApproved" class="stat-num">0</div>
+          <div class="stat-label">Approved</div>
+        </div>
+        <div class="stat-box">
+          <div id="statPending" class="stat-num">0</div>
+          <div class="stat-label">Pending</div>
+        </div>
+      </div>
+
       <form id="listingForm">
-        <div class="form-group">
-          <label class="form-label" for="propTitle">Listing Title</label>
-          <input type="text" id="propTitle" class="form-control" placeholder="e.g. Spacious 3 Bedroom House in Awada" required>
+        <label for="propTitle">Listing Title *</label>
+        <input type="text" id="propTitle" placeholder="e.g. Spacious 3 Bedroom House in Awada" required />
+
+        <label for="propType">Property Type</label>
+        <select id="propType">
+          <option value="House">House</option>
+          <option value="Flat (1, 2, 3+ Bedroom)">Flat (1, 2, 3+ Bedroom)</option>
+          <option value="Self-Con Apartment">Self-Con Apartment</option>
+          <option value="Duplex">Duplex</option>
+          <option value="Bungalow">Bungalow</option>
+          <option value="Shop">Shop</option>
+          <option value="Warehouse">Warehouse</option>
+          <option value="Land / Plot">Land / Plot</option>
+        </select>
+
+        <label for="propPurpose">Purpose</label>
+        <select id="propPurpose">
+          <option value="For Rent">For Rent</option>
+          <option value="For Sale">For Sale</option>
+        </select>
+
+        <label for="propPrice">Price (₦) *</label>
+        <input type="number" id="propPrice" placeholder="e.g. 650000" min="0" required />
+
+        <label for="propLocation">Location / Area *</label>
+        <input type="text" id="propLocation" placeholder="e.g. Awada, Obosi" required />
+
+        <label for="propAmenities">Features / Landmarks</label>
+        <input type="text" id="propAmenities" placeholder="e.g. Fenced compound, borehole, tarred road" />
+
+        <label for="propDesc">Description</label>
+        <textarea id="propDesc" placeholder="Share clear details about rooms, access road, and terms..."></textarea>
+
+        <label for="photoFileInput">House Photos (Up to 5)</label>
+        <input type="file" id="photoFileInput" accept="image/*" multiple />
+        <div id="photoPreviewStrip" class="preview-strip"></div>
+
+        <label for="videoFileInput">Walkthrough Video (Optional, max 20MB)</label>
+        <input type="file" id="videoFileInput" accept="video/*" />
+
+        <p id="mediaUploadStatus" class="muted" style="margin-top:8px;"></p>
+
+        <div style="margin-top:14px;">
+          <button type="submit" id="submitListingBtn" class="btn btn-primary btn-full">Submit Listing for Review →</button>
         </div>
-
-        <div class="grid-2">
-          <div class="form-group">
-            <label class="form-label" for="propType">Property Type</label>
-            <select id="propType" class="form-control">
-              <option value="House">House</option>
-              <option value="Flat (1, 2, 3+ Bedroom)">Flat (1, 2, 3+ Bedroom)</option>
-              <option value="Self-Con Apartment">Self-Con Apartment</option>
-              <option value="Duplex">Duplex</option>
-              <option value="Bungalow">Bungalow</option>
-              <option value="Shop">Shop</option>
-              <option value="Warehouse">Warehouse</option>
-              <option value="Land / Plot">Land / Plot</option>
-            </select>
-          </div>
-
-          <div class="form-group">
-            <label class="form-label" for="propPurpose">Purpose</label>
-            <select id="propPurpose" class="form-control">
-              <option value="For Rent">For Rent</option>
-              <option value="For Sale">For Sale</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="grid-2">
-          <div class="form-group">
-            <label class="form-label" for="propPrice">Price (₦)</label>
-            <input type="number" id="propPrice" class="form-control" placeholder="e.g. 650000" min="0" required>
-          </div>
-
-          <div class="form-group">
-            <label class="form-label" for="propLocation">Location / Area</label>
-            <input type="text" id="propLocation" class="form-control" placeholder="e.g. Awada, Obosi" required>
-          </div>
-        </div>
-
-        <div class="form-group">
-          <label class="form-label" for="propAmenities">Features / Landmarks</label>
-          <input type="text" id="propAmenities" class="form-control" placeholder="e.g. Fenced compound, borehole, tarred road">
-        </div>
-
-        <div class="form-group">
-          <label class="form-label" for="propDesc">Description</label>
-          <textarea id="propDesc" class="form-control" placeholder="Share clear details about rooms, access road, and terms..."></textarea>
-        </div>
-
-        <div class="form-group">
-          <label class="form-label" for="photoFileInput">House Photos (Up to 5)</label>
-          <input type="file" id="photoFileInput" class="form-control" accept="image/*" multiple>
-          <div id="photoPreviewStrip" class="preview-strip"></div>
-        </div>
-
-        <div class="form-group">
-          <label class="form-label" for="videoFileInput">Walkthrough Video (Optional, max 20MB)</label>
-          <input type="file" id="videoFileInput" class="form-control" accept="video/*">
-        </div>
-
-        <p id="mediaUploadStatus" style="font-size:0.82rem;color:var(--text-muted);margin-bottom:12px;"></p>
-
-        <button type="submit" id="submitListingBtn" class="btn btn-teal btn-full">Submit Listing for Review →</button>
       </form>
     </div>
 
-    <h2 class="section-heading">My Submitted Houses</h2>
-    <div id="myListingsContainer"></div>
+    <div class="card">
+      <h2 class="section-title">My Submitted Houses</h2>
+      <div id="myListingsContainer"></div>
+    </div>
   </main>
 
   <nav class="bottom-nav">
-    <a class="nav-item" href="index.html"><span>🏠</span><span>Explore</span></a>
-    <a class="nav-item" href="requests.html"><span>📋</span><span>Requests</span></a>
-    <div class="nav-post-wrap"><a class="nav-post-btn" href="lister.html" aria-label="Post a House">+</a></div>
-    <a class="nav-item" href="messages.html"><span>💬</span><span>Messages</span></a>
-    <a class="nav-item" href="account.html"><span>👤</span><span>Profile</span></a>
+    <a href="index.html" class="nav-link" data-tab="explore"><span class="nav-icon">🧭</span><span>Explore</span></a>
+    <a href="requests.html" class="nav-link" data-tab="requests"><span class="nav-icon">📝</span><span>Requests</span></a>
+    <a href="lister.html" class="nav-link" data-tab="post"><span class="nav-icon">➕</span><span>Post</span></a>
+    <a href="messages.html" class="nav-link" data-tab="messages"><span class="nav-icon">💬</span><span>Messages</span></a>
+    <a href="account.html" class="nav-link" data-tab="profile"><span class="nav-icon">👤</span><span>Profile</span></a>
   </nav>
 
   <script src="app.js"></script>
+  <script>
+    FMH.initHeaderAndNav('post');
+    const currentUser = FMH.getUser();
+    const authNotice = document.getElementById('listerAuthNotice');
+    if (authNotice && !currentUser) {
+      authNotice.style.display = 'block';
+    }
+  </script>
 </body>
 </html>
