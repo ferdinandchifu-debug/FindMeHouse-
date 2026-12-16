@@ -1,6 +1,6 @@
 const CONFIG = {
-  SCRIPT_URL: "https://script.google.com/macros/s/AKfycby4zsA04kKRbN7UbVZ_6sIFcsoWRVaRdN9vMFjBp8vlpfqcaP9YUn4gk6GuxZlgH5nGTg/exec",
-  CLOUDINARY_CLOUD_NAME: "cdmgqtjq",
+  SCRIPT_URL: https://script.google.com/macros/s/AKfycby4zsA04kKRbN7UbVZ_6sIFcsoWRVaRdN9vMFjBp8vlpfqcaP9YUn4gk6GuxZlgH5nGTg/exec
+    CLOUDINARY_CLOUD_NAME: "cdmgqtjq",
   CLOUDINARY_UPLOAD_PRESET: "fkcusk2z",
   PAYSTACK_PUBLIC_KEY: "pk_test_5b72d867a858bb28b0915cbed0877fafc942b5fe",
   VERIFICATION_FEE_NGN: 3000,
