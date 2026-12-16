@@ -1,99 +1,293 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>House Requests — FindMeHouse</title>
-  <link rel="stylesheet" href="styles.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Property Requests — FindMeHouse</title>
+  <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <header class="hero-header">
-    <div class="top-bar">
-      <a class="brand-lockup" href="index.html">
-        <div class="brand-badge">📋</div>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="index.html" class="brand">
+        <div class="brand-mark">📝</div>
         <div>
-          <div class="brand-title">House Requests</div>
-          <div class="brand-sub">Post what house or property you are looking for</div>
+          <div class="brand-title">Find<span>Me</span>House</div>
+          <div class="brand-sub">Tell us what you are looking for</div>
         </div>
       </a>
-      <a class="icon-chip" href="account.html">👤 <span class="js-account-label">Account</span></a>
+      <div class="top-actions">
+        <a href="account.html#notifications" class="icon-btn">🔔 <span class="badge-dot" id="notifDot"></span></a>
+        <a href="account.html" class="icon-btn" id="headerAuthBtn">Account</a>
+      </div>
     </div>
-    <h1 class="hero-title">Tell Listers What You Need</h1>
-    <p class="hero-copy">Share your preferred area, budget, and house type so direct owners or listers can reach out.</p>
-    <div class="hero-accent-line"></div>
   </header>
 
-  <main class="page-container">
-    <div id="requestAlert" class="hidden"></div>
+  <section class="hero-banner">
+    <div class="hero-inner">
+      <h1 class="hero-title">Find your next <span>House</span></h1>
+      <p class="hero-sub">Browse available flats, self-con, apartments, homes, lands, and shops or open the lister portal to post and manage properties.</p>
+      <div class="hero-accent"></div>
+    </div>
+  </section>
 
+  <main class="container">
+    <div id="globalBanner" class="banner"></div>
+
+    <!-- Structured Request Submission Form -->
     <div class="card">
-      <form id="requestForm">
+      <h2 class="section-title">Tell Us What You Need</h2>
+      <p class="muted">Can’t find the exact house, flat, self-con, shop, or land you want? Submit your structured request and we will source matching options for you.</p>
+
+      <form id="reqForm" onsubmit="submitRequest(event)">
+        <label for="reqName">Your Full Name *</label>
+        <input type="text" id="reqName" required placeholder="Full name" />
+
         <div class="grid-2">
-          <div class="form-group">
-            <label class="form-label" for="reqName">Your Name</label>
-            <input type="text" id="reqName" class="form-control" placeholder="Full name">
+          <div>
+            <label for="reqPhone">Phone / WhatsApp *</label>
+            <input type="tel" id="reqPhone" required placeholder="0803..." />
           </div>
-          <div class="form-group">
-            <label class="form-label" for="reqPhone">Phone Number</label>
-            <input type="tel" id="reqPhone" class="form-control" placeholder="e.g. 0803...">
+          <div>
+            <label for="reqEmail">Email (Optional)</label>
+            <input type="email" id="reqEmail" placeholder="you@example.com" />
           </div>
         </div>
 
         <div class="grid-2">
-          <div class="form-group">
-            <label class="form-label" for="reqType">Property Type</label>
-            <select id="reqType" class="form-control">
-              <option value="House">House</option>
-              <option value="Flat (1, 2, 3+ Bedroom)">Flat (1, 2, 3+ Bedroom)</option>
-              <option value="Self-Con Apartment">Self-Con Apartment</option>
-              <option value="Duplex">Duplex</option>
-              <option value="Bungalow">Bungalow</option>
-              <option value="Shop">Shop</option>
-              <option value="Warehouse">Warehouse</option>
-              <option value="Land / Plot">Land / Plot</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label class="form-label" for="reqPurpose">Purpose</label>
-            <select id="reqPurpose" class="form-control">
+          <div>
+            <label for="reqIntent">Intent</label>
+            <select id="reqIntent">
               <option value="For Rent">For Rent</option>
               <option value="For Sale">For Sale</option>
             </select>
           </div>
+          <div>
+            <label for="reqCategory">Property Type</label>
+            <select id="reqCategory">
+              <option value="Houses">Houses</option>
+              <option value="Apartments">Apartments</option>
+              <option value="Shops">Shops</option>
+              <option value="Land">Land</option>
+              <option value="Commercial">Commercial</option>
+            </select>
+          </div>
         </div>
 
         <div class="grid-2">
-          <div class="form-group">
-            <label class="form-label" for="reqLocation">Preferred Location</label>
-            <input type="text" id="reqLocation" class="form-control" placeholder="e.g. Inland Town, Onitsha" required>
+          <div>
+            <label for="reqLocation">Preferred Location *</label>
+            <input type="text" id="reqLocation" required placeholder="e.g. Awada, Onitsha" />
           </div>
-          <div class="form-group">
-            <label class="form-label" for="reqBudget">Budget (₦)</label>
-            <input type="number" id="reqBudget" class="form-control" placeholder="e.g. 500000" min="0">
+          <div>
+            <label for="reqBudget">Max Budget (₦)</label>
+            <input type="number" id="reqBudget" placeholder="e.g. 800000" />
           </div>
         </div>
 
-        <div class="form-group">
-          <label class="form-label" for="reqDetails">Extra Details</label>
-          <textarea id="reqDetails" class="form-control" placeholder="Rooms needed, parking, move-in timeline..."></textarea>
+        <div class="grid-2">
+          <div>
+            <label for="reqRooms">Rooms / Plot Size Preference</label>
+            <input type="text" id="reqRooms" placeholder="e.g. Self-con, 2-bed flat, 1 plot" />
+          </div>
+          <div>
+            <label for="reqMoveIn">Timeline / Urgency</label>
+            <select id="reqMoveIn">
+              <option value="Immediate">Immediate</option>
+              <option value="Within 2 Weeks">Within 2 Weeks</option>
+              <option value="Within 1 Month">Within 1 Month</option>
+              <option value="Flexible">Flexible</option>
+            </select>
+          </div>
         </div>
 
-        <button type="submit" class="btn btn-navy btn-full">Post House Request →</button>
+        <label for="reqDetails">Requirements &amp; Notes</label>
+        <textarea id="reqDetails" placeholder="Room count, main street visibility, budget notes..."></textarea>
+
+        <div style="margin-top:14px;">
+          <button type="submit" class="btn btn-primary btn-full">Submit Sourcing Request</button>
+        </div>
       </form>
     </div>
 
-    <h2 class="section-heading">Open House Requests</h2>
-    <div id="requestsFeed"></div>
+    <!-- Distinct Budget & Location Request Cards -->
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+        <div>
+          <h2 class="section-title" style="margin-bottom:2px;">Active Sourcing Requests</h2>
+          <p class="muted">Review budget &amp; location briefs and send a direct offer or contact.</p>
+        </div>
+        <span class="badge badge-neutral" id="reqCardsCount">0 Briefs</span>
+      </div>
+      <div id="requestCardsBox"></div>
+    </div>
   </main>
 
   <nav class="bottom-nav">
-    <a class="nav-item" href="index.html"><span>🏠</span><span>Explore</span></a>
-    <a class="nav-item active" href="requests.html"><span>📋</span><span>Requests</span></a>
-    <div class="nav-post-wrap"><a class="nav-post-btn" href="lister.html" aria-label="Post a House">+</a></div>
-    <a class="nav-item" href="messages.html"><span>💬</span><span>Messages</span></a>
-    <a class="nav-item" href="account.html"><span>👤</span><span>Profile</span></a>
+    <a href="index.html" class="nav-link" data-tab="explore"><span class="nav-icon">🧭</span><span>Explore</span></a>
+    <a href="requests.html" class="nav-link" data-tab="requests"><span class="nav-icon">📝</span><span>Requests</span></a>
+    <a href="lister.html" class="nav-link" data-tab="post"><span class="nav-icon">+</span><span>Post</span></a>
+    <a href="messages.html" class="nav-link" data-tab="messages"><span class="nav-icon">💬</span><span>Messages</span></a>
+    <a href="account.html" class="nav-link" data-tab="profile"><span class="nav-icon">👤</span><span>Profile</span></a>
   </nav>
 
   <script src="app.js"></script>
+  <script>
+    FMH.initHeaderAndNav('requests');
+    const u = FMH.getUser();
+    if (u) {
+      document.getElementById('reqName').value = u.fullName || '';
+      document.getElementById('reqPhone').value = u.phone || '';
+      document.getElementById('reqEmail').value = u.email || '';
+    }
+
+    const STORAGE_KEY = 'fmh_local_requests';
+    let requestItems = loadStoredRequests();
+
+    function loadStoredRequests() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+        if (Array.isArray(saved) && saved.length) return saved;
+      } catch (e) {}
+      return [
+        {
+          requestId: 'REQ-SAMPLE-1',
+          requesterName: 'Chinedu Okafor',
+          phone: '08030001122',
+          intent: 'For Rent',
+          category: 'Houses',
+          preferredLocation: 'Awada, Onitsha',
+          maxBudget: 750000,
+          timeline: 'Within 2 Weeks',
+          details: 'Looking for a neat self-con or 2-bedroom flat with steady water and good access road.',
+          contactUserId: 'USR-ADMIN'
+        },
+        {
+          requestId: 'REQ-SAMPLE-2',
+          requesterName: 'Amaka Nwosu',
+          phone: '08030003344',
+          intent: 'For Rent',
+          category: 'Shops',
+          preferredLocation: 'Obosi / Mgbemena Axis',
+          maxBudget: 500000,
+          timeline: 'Immediate',
+          details: 'Need a lock-up shop or mini-mart space with main street visibility.',
+          contactUserId: 'USR-ADMIN'
+        }
+      ];
+    }
+
+    function saveStoredRequests(list) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+    }
+
+    function renderRequestCards() {
+      const box = document.getElementById('requestCardsBox');
+      document.getElementById('reqCardsCount').textContent = `${requestItems.length} Brief${requestItems.length === 1 ? '' : 's'}`;
+
+      if (!requestItems.length) {
+        box.innerHTML = `<p class="muted">No sourcing requests yet. Use the form above to post one.</p>`;
+        return;
+      }
+
+      box.innerHTML = requestItems.map((item, idx) => {
+        const budgetText = Number(item.maxBudget || 0) > 0
+          ? `${FMH.formatPrice(item.maxBudget)} max`
+          : 'Flexible budget';
+        const combinedNotes = [
+          item.roomsPref ? `Spec: ${item.roomsPref}` : '',
+          item.timeline ? `Timeline: ${item.timeline}` : '',
+          item.details || ''
+        ].filter(Boolean).join(' • ');
+
+        return `
+          <article class="request-card">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+              <div>
+                <div class="badge-row" style="margin-bottom:4px;">
+                  <span class="badge badge-intent">${FMH.escapeHtml(item.intent || 'For Rent')}</span>
+                  <span class="badge badge-neutral">${FMH.escapeHtml(item.category || 'Houses')}</span>
+                </div>
+                <strong style="font-size:1rem; color:var(--navy);">${FMH.escapeHtml(item.requesterName || 'Tenant / Buyer')}</strong>
+              </div>
+              <span class="badge badge-verified">${FMH.escapeHtml(item.timeline || 'Active')}</span>
+            </div>
+
+            <div class="request-meta-grid">
+              <div>
+                <div class="request-meta-label">Location</div>
+                <div class="request-meta-val">${FMH.escapeHtml(item.preferredLocation || 'Flexible')}</div>
+              </div>
+              <div>
+                <div class="request-meta-label">Budget</div>
+                <div class="request-meta-val" style="color:var(--teal);">${FMH.escapeHtml(budgetText)}</div>
+              </div>
+            </div>
+
+            ${combinedNotes ? `<p class="muted" style="margin-bottom:10px;">${FMH.escapeHtml(combinedNotes)}</p>` : ''}
+
+            <div class="card-actions">
+              <button type="button" class="btn btn-primary btn-sm" onclick="sendOfferForRequest(${idx})">Send Offer / Contact</button>
+              ${item.phone ? `<a class="btn btn-outline btn-sm" href="tel:${FMH.escapeHtml(item.phone)}">Call ${FMH.escapeHtml(item.phone)}</a>` : ''}
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function sendOfferForRequest(index) {
+      const item = requestItems[index];
+      if (!item) return;
+      const budgetLabel = Number(item.maxBudget || 0) > 0 ? FMH.formatPrice(item.maxBudget) : 'your stated budget';
+      localStorage.setItem('fmh_pending_inquiry', JSON.stringify({
+        listingId: item.requestId || 'REQUEST-OFFER',
+        listingTitle: `Request: ${item.category} in ${item.preferredLocation} (${budgetLabel})`,
+        receiverId: item.contactUserId || 'USR-ADMIN',
+        receiverName: item.requesterName || 'Requester'
+      }));
+      window.location.href = 'messages.html';
+    }
+
+    async function submitRequest(e) {
+      e.preventDefault();
+      const payload = {
+        action: 'submitRequest',
+        userId: u ? u.userId : 'GUEST',
+        requesterName: document.getElementById('reqName').value.trim(),
+        phone: document.getElementById('reqPhone').value.trim(),
+        email: document.getElementById('reqEmail').value.trim(),
+        intent: document.getElementById('reqIntent').value,
+        category: document.getElementById('reqCategory').value,
+        preferredLocation: document.getElementById('reqLocation').value.trim(),
+        maxBudget: document.getElementById('reqBudget').value,
+        roomsPref: document.getElementById('reqRooms').value.trim(),
+        timeline: document.getElementById('reqMoveIn').value,
+        details: document.getElementById('reqDetails').value.trim()
+      };
+
+      const res = await FMH.post(payload);
+
+      if (res.status === 'success') {
+        requestItems.unshift({
+          ...payload,
+          requestId: res.requestId || ('REQ-' + Date.now()),
+          contactUserId: (u && u.userId) ? u.userId : 'USR-ADMIN'
+        });
+        saveStoredRequests(requestItems);
+        renderRequestCards();
+        document.getElementById('reqForm').reset();
+        if (u) {
+          document.getElementById('reqName').value = u.fullName || '';
+          document.getElementById('reqPhone').value = u.phone || '';
+          document.getElementById('reqEmail').value = u.email || '';
+        }
+        FMH.showBanner(res.message);
+      } else {
+        FMH.showBanner(res.message || 'Could not submit request.', true);
+      }
+    }
+
+    renderRequestCards();
+  </script>
 </body>
 </html>
