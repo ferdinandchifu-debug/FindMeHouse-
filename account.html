@@ -5,182 +5,157 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Account &amp; Verification — FindMeHouse</title>
   <link rel="stylesheet" href="styles.css">
-  <!-- Paystack Inline Checkout -->
   <script src="https://js.paystack.co/v1/inline.js"></script>
 </head>
 <body>
-
-  <header class="brand-hero">
+  <header class="hero-header">
     <div class="top-bar">
-      <a href="index.html" class="brand-lockup">
-        <div class="brand-logo-box">👤</div>
+      <a class="brand-lockup" href="index.html">
+        <div class="brand-badge">👤</div>
         <div>
-          <div class="brand-title">FindMeHouse</div>
-          <div class="brand-sub">Account, Profile &amp; Lister Verification</div>
+          <div class="brand-title">Account &amp; Verification</div>
+          <div class="brand-sub">Sign in, register, or verify your lister profile</div>
         </div>
       </a>
-      <div class="top-actions">
-        <a href="index.html" class="account-pill">🏠 Explore</a>
-      </div>
+      <a class="icon-chip" href="index.html">🏠 Explore</a>
     </div>
-
-    <div class="hero-copy">
-      <h1>Your FindMeHouse Account</h1>
-      <p>Manage your Tenant or Landlord profile, saved flats, and official account verification.</p>
-      <div class="hero-accent-bar"></div>
-    </div>
+    <h1 class="hero-title">Your FindMeHouse Profile</h1>
+    <p class="hero-copy">Access saved houses, messages, listing tools, and lister verification.</p>
+    <div class="hero-accent-line"></div>
   </header>
 
-  <main class="container">
+  <main class="page-container">
+    <div id="authAlert" class="hidden"></div>
+    <div id="profileAlert" class="hidden"></div>
 
-    <!-- SECTION A: SIGN UP & LOG IN (Hidden automatically once logged in) -->
-    <section id="authFormsSection" class="card">
-      <div class="segment-tabs" style="grid-template-columns:1fr 1fr;">
-        <button type="button" id="showLoginTabBtn" class="segment-btn active">Log In</button>
-        <button type="button" id="showSignupTabBtn" class="segment-btn">Create Account</button>
+    <div id="authFormsSection" class="card">
+      <div class="pill-tabs">
+        <button type="button" id="showLoginTabBtn" class="pill-tab active">Sign In</button>
+        <button type="button" id="showSignupTabBtn" class="pill-tab">Create Account</button>
       </div>
 
-      <div id="authAlert" class="alert-banner hidden"></div>
-
-      <!-- Log In Form -->
       <div id="loginFormBox">
         <form id="loginForm">
           <div class="form-group">
-            <label class="form-label">Phone Number</label>
-            <input type="tel" id="loginPhone" class="form-control-box" placeholder="e.g. 08012345678" required>
+            <label class="form-label" for="loginIdentifier">Phone Number or Email</label>
+            <input type="text" id="loginIdentifier" class="form-control" placeholder="e.g. 0803... or name@email.com" required>
           </div>
+
           <div class="form-group">
-            <label class="form-label">Account Role</label>
-            <select id="loginRole" class="form-control-box">
-              <option value="Buyer / Tenant">Buyer / Tenant</option>
+            <label class="form-label" for="loginRole">Account Role</label>
+            <select id="loginRole" class="form-control">
+              <option value="">Any Role</option>
+              <option value="Tenant / Buyer">Tenant / Buyer</option>
               <option value="Landlord / Agent / Attorney">Landlord / Agent / Attorney</option>
             </select>
           </div>
+
           <div class="form-group">
-            <label class="form-label">Password / PIN</label>
-            <input type="password" id="loginPassword" class="form-control-box" placeholder="Enter your password" required>
+            <label class="form-label" for="loginPassword">Password / PIN</label>
+            <input type="password" id="loginPassword" class="form-control" placeholder="Enter your password or PIN" required>
           </div>
-          <button type="submit" class="btn btn-teal btn-block">Log In to Profile →</button>
+
+          <button type="submit" class="btn btn-navy btn-full">Sign In →</button>
         </form>
       </div>
 
-      <!-- Sign Up Form -->
       <div id="signupFormBox" class="hidden">
         <form id="signupForm">
           <div class="form-group">
-            <label class="form-label">Full Name</label>
-            <input type="text" id="regFullName" class="form-control-box" placeholder="Enter your full name" required>
+            <label class="form-label" for="regFullName">Full Name</label>
+            <input type="text" id="regFullName" class="form-control" placeholder="Your full name" required>
           </div>
+
           <div class="form-group">
-            <label class="form-label">Phone Number</label>
-            <input type="tel" id="regPhone" class="form-control-box" placeholder="e.g. 08012345678" required>
+            <label class="form-label" for="regPhone">Phone Number</label>
+            <input type="tel" id="regPhone" class="form-control" placeholder="e.g. 0803..." required>
           </div>
+
           <div class="form-group">
-            <label class="form-label">Register As</label>
-            <select id="regRole" class="form-control-box" required>
-              <option value="Buyer / Tenant">Buyer / Tenant</option>
+            <label class="form-label" for="regEmail">Email Address (Optional)</label>
+            <input type="email" id="regEmail" class="form-control" placeholder="name@email.com">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="regRole">Role</label>
+            <select id="regRole" class="form-control">
+              <option value="Tenant / Buyer">Tenant / Buyer</option>
               <option value="Landlord / Agent / Attorney">Landlord / Agent / Attorney</option>
             </select>
           </div>
+
           <div class="form-group">
-            <label class="form-label">Create Password / PIN</label>
-            <input type="password" id="regPassword" class="form-control-box" placeholder="Choose a password" required>
+            <label class="form-label" for="regPassword">Create Password / PIN</label>
+            <input type="password" id="regPassword" class="form-control" placeholder="Create a password or PIN" required>
           </div>
-          <button type="submit" class="btn btn-teal btn-block">Create Account →</button>
+
+          <button type="submit" class="btn btn-teal btn-full">Create Account →</button>
         </form>
       </div>
-    </section>
-
-    <!-- SECTION B: LOGGED-IN PROFILE & VERIFICATION DASHBOARD -->
-    <div id="loggedInProfileSection" class="hidden">
-      <div id="profileAlert" class="alert-banner hidden"></div>
-
-      <!-- Profile Summary Card -->
-      <section class="card">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;">
-          <div style="display:flex;align-items:center;gap:12px;">
-            <div class="avatar-circle" style="width:52px;height:52px;font-size:1.2rem;">👤</div>
-            <div>
-              <div id="profName" style="font-weight:800;font-size:1.12rem;">User Name</div>
-              <div id="profPhone" style="font-size:0.84rem;color:var(--text-muted);">080...</div>
-            </div>
-          </div>
-          <button type="button" class="btn btn-danger" onclick="logoutUser()">Log Out</button>
-        </div>
-
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <span id="profRoleBadge" class="tag-pill tag-navy">Role</span>
-          <span id="profVerifyBadge" class="tag-pill tag-peach">Unverified</span>
-        </div>
-      </section>
-
-      <!-- Dual-Option ₦3,000 Verification Section -->
-      <section id="verifySection" class="card">
-        <div class="section-header">
-          <div class="section-title">🛡️ Apply for Account Verification (₦3,000)</div>
-          <span class="tag-pill tag-teal">Trusted Badge</span>
-        </div>
-        <p style="font-size:0.84rem;color:var(--text-muted);margin-bottom:12px;">
-          Verified accounts receive an official checkmark badge on all flats, properties, and messages. Choose either payment option below:
-        </p>
-
-        <div id="verifyAlert" class="alert-banner hidden"></div>
-
-        <!-- Option 1: Paystack Instant Checkout -->
-        <div style="background:#F4F7FA;padding:14px;border-radius:12px;margin-bottom:14px;border:1px solid var(--border-light);">
-          <div style="font-weight:800;font-size:0.94rem;margin-bottom:4px;">Option 1: Instant Online Checkout (Paystack)</div>
-          <div style="font-size:0.8rem;color:var(--text-muted);margin-bottom:10px;">Pay ₦3,000 instantly using OPay, Bank Transfer, USSD, or Card for automatic confirmation.</div>
-          <button type="button" class="btn btn-teal btn-block" onclick="launchPaystackVerification()">⚡ Pay ₦3,000 Online Now</button>
-        </div>
-
-        <!-- Option 2: Direct OPay Transfer -->
-        <div class="bank-box">
-          <div style="font-weight:800;font-size:0.94rem;color:var(--navy-dark);margin-bottom:4px;">Option 2: Direct OPay Bank Transfer (Zero Fee)</div>
-          <div style="font-size:0.8rem;color:var(--text-muted);">Transfer <strong>₦3,000</strong> to our official OPay business account below, then submit your transfer details:</div>
-
-          <div class="acct-number-row">
-            <div>
-              <div style="font-size:0.72rem;color:var(--text-muted);font-weight:700;">OPay Account Number</div>
-              <div style="font-size:1.15rem;font-weight:900;color:var(--navy-dark);letter-spacing:0.5px;">9137239611</div>
-              <div style="font-size:0.78rem;font-weight:700;color:var(--teal-main);">Ferdicop Global Enterprise • OPay</div>
-            </div>
-            <button type="button" class="btn btn-navy" onclick="copyOpayAccount()">📋 Copy</button>
-          </div>
-
-          <div style="margin-bottom:10px;">
-            <a href="intent://#Intent;package=team.opay.pay;scheme=opay;end" class="btn btn-outline btn-block">📲 Open OPay App</a>
-          </div>
-
-          <form id="manualVerifyForm">
-            <div class="form-group">
-              <label class="form-label">Sender Name on Transfer</label>
-              <input type="text" id="opaySenderName" class="form-control-box" placeholder="Name on your OPay / Bank account" required>
-            </div>
-            <div class="form-group">
-              <label class="form-label">Transaction Reference / Session ID</label>
-              <input type="text" id="opayTxRef" class="form-control-box" placeholder="e.g. 24091829301..." required>
-            </div>
-            <div class="form-group">
-              <label class="form-label">Upload Payment Receipt Screenshot (Optional)</label>
-              <input type="file" id="opayReceiptFile" accept="image/*" class="form-control-box">
-            </div>
-            <button type="submit" class="btn btn-solid-teal btn-block">✓ I Have Paid ₦3,000 — Submit Proof</button>
-          </form>
-        </div>
-      </section>
     </div>
 
+    <div id="loggedInProfileSection" class="hidden">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px;">
+          <div>
+            <h2 id="profName" style="font-size:1.2rem;font-weight:800;color:var(--navy-dark);"></h2>
+            <p id="profPhone" style="font-size:0.86rem;color:var(--text-muted);"></p>
+          </div>
+          <button type="button" class="btn btn-outline" style="padding:7px 12px;font-size:0.8rem;" onclick="logoutUser()">Sign Out</button>
+        </div>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
+          <span id="profRoleBadge" class="tag-pill tag-navy"></span>
+          <span id="profVerifyBadge" class="tag-pill tag-peach">Unverified</span>
+        </div>
+
+        <div class="grid-2">
+          <a class="btn btn-teal" href="lister.html">+ Post a House</a>
+          <a class="btn btn-navy" href="messages.html">💬 Open Messages</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="font-size:1.05rem;font-weight:800;color:var(--navy-dark);margin-bottom:6px;">Lister Verification (₦3,000)</h3>
+        <p style="font-size:0.84rem;color:var(--text-muted);margin-bottom:12px;">
+          Pay online via Paystack or transfer to <strong>OPay: 9137239611 (Ferdicop Global Enterprise)</strong> and submit proof below.
+        </p>
+
+        <div id="verifyAlert" class="hidden"></div>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
+          <button type="button" id="paystackVerifyBtn" class="btn btn-teal">Pay ₦3,000 Online Now</button>
+          <button type="button" class="btn btn-outline" onclick="copyOpayAccount()">Copy OPay Account</button>
+        </div>
+
+        <form id="manualVerifyForm">
+          <div class="form-group">
+            <label class="form-label" for="opaySenderName">Sender Name on Transfer</label>
+            <input type="text" id="opaySenderName" class="form-control" placeholder="Name shown on your transfer">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="opayTxRef">Session ID / Transaction Reference</label>
+            <input type="text" id="opayTxRef" class="form-control" placeholder="Optional reference">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="opayReceiptFile">Payment Receipt Screenshot (Optional)</label>
+            <input type="file" id="opayReceiptFile" class="form-control" accept="image/*">
+          </div>
+
+          <button type="submit" class="btn btn-navy btn-full">Submit OPay Transfer Proof →</button>
+        </form>
+      </div>
+    </div>
   </main>
 
   <nav class="bottom-nav">
-    <a href="index.html" class="nav-item"><span>🏠</span><span>Explore</span></a>
-    <a href="requests.html" class="nav-item"><span>📋</span><span>Requests</span></a>
-    <a href="lister.html" class="nav-post-wrap">
-      <div class="nav-post-btn">+</div>
-      <span style="font-size:0.7rem;font-weight:700;color:#FFFFFF;margin-top:2px;">Post</span>
-    </a>
-    <a href="messages.html" class="nav-item"><span>💬</span><span>Messages</span></a>
-    <a href="account.html" class="nav-item active"><span>👤</span><span>Profile</span></a>
+    <a class="nav-item" href="index.html"><span>🏠</span><span>Explore</span></a>
+    <a class="nav-item" href="requests.html"><span>📋</span><span>Requests</span></a>
+    <div class="nav-post-wrap"><a class="nav-post-btn" href="lister.html" aria-label="Post a House">+</a></div>
+    <a class="nav-item" href="messages.html"><span>💬</span><span>Messages</span></a>
+    <a class="nav-item active" href="account.html"><span>👤</span><span>Profile</span></a>
   </nav>
 
   <script src="app.js"></script>
