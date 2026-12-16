@@ -3,137 +3,80 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>FindMeHouse — Find or List Flats & Properties Directly</title>
+  <title>FindMeHouse — Find or List Houses & Properties Directly</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-
-  <!-- Brand Header & Hero -->
-  <header class="brand-hero">
+  <header class="hero-header">
     <div class="top-bar">
-      <a href="index.html" class="brand-lockup">
-        <div class="brand-logo-box">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-        </div>
+      <a class="brand-lockup" href="index.html">
+        <div class="brand-badge">🏠</div>
         <div>
           <div class="brand-title">FindMeHouse</div>
-          <div class="brand-sub">Direct connection to flats, homes, lands &amp; real estate</div>
+          <div class="brand-sub">Direct connection to houses, flats, land &amp; shops</div>
         </div>
       </a>
-
-      <div class="top-actions">
-        <a href="messages.html" class="icon-pill-btn" title="Notifications & Messages">
-          🔔
-        </a>
-        <a href="account.html" class="icon-pill-btn" title="Saved Properties">
-          ❤️
-          <span class="badge-dot js-saved-count">0</span>
-        </a>
-        <a href="account.html" class="account-pill">
-          👤 <span class="js-account-label">Account</span>
-        </a>
+      <div class="header-actions">
+        <a class="icon-chip" href="index.html#availableHousesHeading">❤️ <span class="js-saved-count">0</span></a>
+        <a class="icon-chip" href="account.html">👤 <span class="js-account-label">Account</span></a>
       </div>
     </div>
 
-    <div class="hero-copy">
-      <h1>Find or List Flats &amp; Properties Directly</h1>
-      <p>Browse available flats, self-con apartments, homes, lands, and shops first—or open the Lister Portal to post and manage properties.</p>
-      <div class="hero-accent-bar"></div>
-    </div>
+    <h1 class="hero-title">Find or List Houses &amp; Properties Directly</h1>
+    <p class="hero-copy">
+      Browse available houses, flats, self-con apartments, duplexes, bungalows, shops, warehouses, and land—or open the Lister Portal to post and manage houses.
+    </p>
+    <div class="hero-accent-line"></div>
   </header>
 
-  <main class="container">
-    <!-- Scroll-Flow Card 1: Buyer / Tenant -->
-    <section class="card role-card">
-      <span class="tag-pill tag-peach">Buyer / Tenant</span>
-      <div class="role-card-row">
-        <div class="role-card-info">
-          <div class="role-card-title">
-            <span>🏠</span> Explore Listings
-          </div>
-          <div class="role-card-desc">Search by rent or buy: flats, self-con apartments, homes, lands, or shops.</div>
-        </div>
-        <a href="#searchSection" class="btn btn-navy">Explore Listings →</a>
-      </div>
-    </section>
-
-    <!-- Scroll-Flow Card 2: Landlord / Agent / Attorney -->
-    <section class="card role-card">
-      <span class="tag-pill tag-teal">Landlord / Agent / Attorney</span>
-      <div class="role-card-row">
-        <div class="role-card-info">
-          <div class="role-card-title">
-            <span>🔑</span> Lister &amp; Landlord Portal
-          </div>
-          <div class="role-card-desc">Post properties for review, manage status, and apply for verification.</div>
-        </div>
-        <a href="lister.html" class="btn btn-teal">Lister Portal →</a>
-      </div>
-    </section>
-
-    <!-- Search Properties Card -->
-    <section id="searchSection" class="card">
-      <div class="section-header">
-        <div class="section-title">🔍 Search Properties</div>
-        <span class="tag-pill tag-navy">Direct Deals</span>
+  <main class="page-container">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;">
+        <h2 style="font-size:1.05rem;font-weight:800;color:var(--navy-dark);">🔍 Search Houses &amp; Properties</h2>
+        <span class="tag-pill tag-teal">Direct Deals</span>
       </div>
 
-      <div class="segment-tabs">
-        <button type="button" class="segment-btn active js-purpose-tab" data-purpose="All">🏠 All</button>
-        <button type="button" class="segment-btn js-purpose-tab" data-purpose="For Rent">🛏️ For Rent</button>
-        <button type="button" class="segment-btn js-purpose-tab" data-purpose="For Sale">🏷️ For Sale</button>
+      <div class="pill-tabs">
+        <button type="button" class="pill-tab js-purpose-tab active" data-purpose="All">🏠 All</button>
+        <button type="button" class="pill-tab js-purpose-tab" data-purpose="For Rent">🔑 For Rent</button>
+        <button type="button" class="pill-tab js-purpose-tab" data-purpose="For Sale">🏷️ For Sale</button>
       </div>
 
       <div class="form-group">
-        <div class="input-wrap">
-          <span>📍</span>
-          <input type="text" id="filterLocation" placeholder="Location / Area (e.g. Awada, Onitsha, Lekki)">
-        </div>
+        <input type="text" id="filterLocation" class="form-control" placeholder="📍 Location / Area (e.g. Awada, Onitsha)">
       </div>
 
       <div class="form-group">
-        <div class="input-wrap">
-          <span>🔎</span>
-          <input type="text" id="filterKeyword" placeholder="Keyword / Title (e.g. 2 Bedroom Flat, Self-Con)">
-        </div>
+        <input type="text" id="filterKeyword" class="form-control" placeholder="🔎 Keyword / Title (e.g. 2 Bedroom House or Flat)">
       </div>
 
       <div class="form-group">
-        <div class="input-wrap">
-          <span>🏢</span>
-          <select id="filterType">
-            <option value="">All Property Types</option>
-            <option value="Flat">Flat (1, 2, 3+ Bedroom)</option>
-            <option value="Self-Con">Self-Con Apartment</option>
-            <option value="Duplex / Bungalow">Duplex / Bungalow</option>
-            <option value="Main-Street Shop">Main-Street Shop / Commercial</option>
-            <option value="Land">Land / Plot</option>
-          </select>
-        </div>
+        <select id="filterType" class="form-control">
+          <option value="">All Property Types</option>
+          <option value="House">House</option>
+          <option value="Flat (1, 2, 3+ Bedroom)">Flat (1, 2, 3+ Bedroom)</option>
+          <option value="Self-Con Apartment">Self-Con Apartment</option>
+          <option value="Duplex">Duplex</option>
+          <option value="Bungalow">Bungalow</option>
+          <option value="Shop">Shop</option>
+          <option value="Warehouse">Warehouse</option>
+          <option value="Land / Plot">Land / Plot</option>
+        </select>
       </div>
 
-      <button type="button" id="searchListingsBtn" class="btn btn-teal btn-block">🔍 Search Properties</button>
-    </section>
-
-    <!-- Live Feed -->
-    <div class="section-header" style="margin-top:8px;">
-      <div class="section-title">Available Flats &amp; Properties</div>
+      <button type="button" id="searchListingsBtn" class="btn btn-teal btn-full">🔎 Search Houses</button>
     </div>
-    <section id="listingsFeed">
-      <div class="card" style="text-align:center;color:var(--text-muted);">Loading verified flats and properties...</div>
-    </section>
+
+    <h2 id="availableHousesHeading" class="section-heading js-available-heading">Available Houses &amp; Properties</h2>
+    <div id="listingsFeed"></div>
   </main>
 
-  <!-- Unified Bottom Navigation -->
   <nav class="bottom-nav">
-    <a href="index.html" class="nav-item active"><span>🏠</span><span>Explore</span></a>
-    <a href="requests.html" class="nav-item"><span>📋</span><span>Requests</span></a>
-    <a href="lister.html" class="nav-post-wrap">
-      <div class="nav-post-btn">+</div>
-      <span style="font-size:0.7rem;font-weight:700;color:#FFFFFF;margin-top:2px;">Post</span>
-    </a>
-    <a href="messages.html" class="nav-item"><span>💬</span><span>Messages</span></a>
-    <a href="account.html" class="nav-item"><span>👤</span><span>Profile</span></a>
+    <a class="nav-item active" href="index.html"><span>🏠</span><span>Explore</span></a>
+    <a class="nav-item" href="requests.html"><span>📋</span><span>Requests</span></a>
+    <div class="nav-post-wrap"><a class="nav-post-btn" href="lister.html" aria-label="Post a House">+</a></div>
+    <a class="nav-item" href="messages.html"><span>💬</span><span>Messages</span></a>
+    <a class="nav-item" href="account.html"><span>👤</span><span>Profile</span></a>
   </nav>
 
   <script src="app.js"></script>
