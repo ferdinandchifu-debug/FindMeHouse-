@@ -3,110 +3,95 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Sourcing Requests — FindMeHouse</title>
+  <title>House Requests — FindMeHouse</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-
-  <header class="brand-hero">
+  <header class="hero-header">
     <div class="top-bar">
-      <a href="index.html" class="brand-lockup">
-        <div class="brand-logo-box">📋</div>
+      <a class="brand-lockup" href="index.html">
+        <div class="brand-badge">📋</div>
         <div>
-          <div class="brand-title">FindMeHouse</div>
-          <div class="brand-sub">Tenant &amp; Buyer Sourcing Board</div>
+          <div class="brand-title">House Requests</div>
+          <div class="brand-sub">Post what house or property you are looking for</div>
         </div>
       </a>
-      <div class="top-actions">
-        <a href="account.html" class="account-pill">👤 <span class="js-account-label">Account</span></a>
-      </div>
+      <a class="icon-chip" href="account.html">👤 <span class="js-account-label">Account</span></a>
     </div>
-
-    <div class="hero-copy">
-      <h1>Post What Flat or Property You Need</h1>
-      <p>Tell landlords and direct agents your preferred area and budget so verified listers can contact you directly.</p>
-      <div class="hero-accent-bar"></div>
-    </div>
+    <h1 class="hero-title">Tell Listers What You Need</h1>
+    <p class="hero-copy">Share your preferred area, budget, and house type so direct owners or listers can reach out.</p>
+    <div class="hero-accent-line"></div>
   </header>
 
-  <main class="container">
-    <!-- Post Sourcing Request Card -->
-    <section class="card">
-      <div class="section-header">
-        <div class="section-title">✍️ Post a Sourcing Request</div>
-        <span class="tag-pill tag-peach">Free</span>
-      </div>
+  <main class="page-container">
+    <div id="requestAlert" class="hidden"></div>
 
-      <div id="requestAlert" class="alert-banner hidden"></div>
-
+    <div class="card">
       <form id="requestForm">
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div class="grid-2">
           <div class="form-group">
-            <label class="form-label">Your Name</label>
-            <input type="text" id="reqName" class="form-control-box" placeholder="Full Name" required>
+            <label class="form-label" for="reqName">Your Name</label>
+            <input type="text" id="reqName" class="form-control" placeholder="Full name">
           </div>
           <div class="form-group">
-            <label class="form-label">Phone Number</label>
-            <input type="tel" id="reqPhone" class="form-control-box" placeholder="080..." required>
+            <label class="form-label" for="reqPhone">Phone Number</label>
+            <input type="tel" id="reqPhone" class="form-control" placeholder="e.g. 0803...">
           </div>
         </div>
 
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div class="grid-2">
           <div class="form-group">
-            <label class="form-label">Property Needed</label>
-            <select id="reqType" class="form-control-box">
-              <option value="Flat">Flat</option>
-              <option value="Self-Con">Self-Con Apartment</option>
-              <option value="Duplex / Bungalow">Duplex / Bungalow</option>
-              <option value="Main-Street Shop">Main-Street Shop</option>
-              <option value="Land">Land</option>
+            <label class="form-label" for="reqType">Property Type</label>
+            <select id="reqType" class="form-control">
+              <option value="House">House</option>
+              <option value="Flat (1, 2, 3+ Bedroom)">Flat (1, 2, 3+ Bedroom)</option>
+              <option value="Self-Con Apartment">Self-Con Apartment</option>
+              <option value="Duplex">Duplex</option>
+              <option value="Bungalow">Bungalow</option>
+              <option value="Shop">Shop</option>
+              <option value="Warehouse">Warehouse</option>
+              <option value="Land / Plot">Land / Plot</option>
             </select>
           </div>
           <div class="form-group">
-            <label class="form-label">Rent or Buy</label>
-            <select id="reqPurpose" class="form-control-box">
+            <label class="form-label" for="reqPurpose">Purpose</label>
+            <select id="reqPurpose" class="form-control">
               <option value="For Rent">For Rent</option>
               <option value="For Sale">For Sale</option>
             </select>
           </div>
         </div>
 
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div class="grid-2">
           <div class="form-group">
-            <label class="form-label">Preferred Area</label>
-            <input type="text" id="reqLocation" class="form-control-box" placeholder="e.g. Awada / Fegge" required>
+            <label class="form-label" for="reqLocation">Preferred Location</label>
+            <input type="text" id="reqLocation" class="form-control" placeholder="e.g. Inland Town, Onitsha" required>
           </div>
           <div class="form-group">
-            <label class="form-label">Max Budget (₦)</label>
-            <input type="number" id="reqBudget" class="form-control-box" placeholder="e.g. 400000" required>
+            <label class="form-label" for="reqBudget">Budget (₦)</label>
+            <input type="number" id="reqBudget" class="form-control" placeholder="e.g. 500000" min="0">
           </div>
         </div>
 
         <div class="form-group">
-          <label class="form-label">Additional Details</label>
-          <textarea id="reqDetails" rows="2" class="form-control-box" placeholder="e.g. Upstairs flat, fenced compound, needed before month end"></textarea>
+          <label class="form-label" for="reqDetails">Extra Details</label>
+          <textarea id="reqDetails" class="form-control" placeholder="Rooms needed, parking, move-in timeline..."></textarea>
         </div>
 
-        <button type="submit" class="btn btn-teal btn-block">Post Request to Board →</button>
+        <button type="submit" class="btn btn-navy btn-full">Post House Request →</button>
       </form>
-    </section>
-
-    <!-- Live Requests Feed -->
-    <div class="section-header">
-      <div class="section-title">📢 Active Tenant &amp; Buyer Requests</div>
     </div>
-    <section id="requestsFeed"></section>
+
+    <h2 class="section-heading">Open House Requests</h2>
+    <div id="requestsFeed"></div>
   </main>
 
   <nav class="bottom-nav">
-    <a href="index.html" class="nav-item"><span>🏠</span><span>Explore</span></a>
-    <a href="requests.html" class="nav-item active"><span>📋</span><span>Requests</span></a>
-    <a href="lister.html" class="nav-post-wrap">
-      <div class="nav-post-btn">+</div>
-      <span style="font-size:0.7rem;font-weight:700;color:#FFFFFF;margin-top:2px;">Post</span>
-    </a>
-    <a href="messages.html" class="nav-item"><span>💬</span><span>Messages</span></a>
-    <a href="account.html" class="nav-item"><span>👤</span><span>Profile</span></a>
+    <a class="nav-item" href="index.html"><span>🏠</span><span>Explore</span></a>
+    <a class="nav-item active" href="requests.html"><span>📋</span><span>Requests</span></a>
+    <div class="nav-post-wrap"><a class="nav-post-btn" href="lister.html" aria-label="Post a House">+</a></div>
+    <a class="nav-item" href="messages.html"><span>💬</span><span>Messages</span></a>
+    <a class="nav-item" href="account.html"><span>👤</span><span>Profile</span></a>
   </nav>
 
   <script src="app.js"></script>
