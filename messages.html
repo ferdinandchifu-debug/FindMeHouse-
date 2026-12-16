@@ -3,79 +3,60 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Direct Messages — FindMeHouse</title>
+  <title>Messages — FindMeHouse</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-
-  <header class="brand-hero">
+  <header class="hero-header">
     <div class="top-bar">
-      <a href="index.html" class="brand-lockup">
-        <div class="brand-logo-box">💬</div>
+      <a class="brand-lockup" href="index.html">
+        <div class="brand-badge">💬</div>
         <div>
-          <div class="brand-title">FindMeHouse</div>
-          <div class="brand-sub">Direct Tenant &amp; Landlord Chat</div>
+          <div class="brand-title">Direct Messages</div>
+          <div class="brand-sub">Chat directly with house listers and seekers</div>
         </div>
       </a>
-      <div class="top-actions">
-        <a href="account.html" class="account-pill">👤 <span class="js-account-label">Account</span></a>
-      </div>
+      <a class="icon-chip" href="account.html">👤 <span class="js-account-label">Account</span></a>
     </div>
-
-    <div class="hero-copy">
-      <h1>Messages &amp; Property Enquiries</h1>
-      <p>Chat directly with landlords, agents, and tenants with live delivery and read status.</p>
-      <div class="hero-accent-bar"></div>
-    </div>
+    <h1 class="hero-title">Conversations</h1>
+    <p class="hero-copy">Ask about houses, inspect details, or coordinate viewings directly.</p>
+    <div class="hero-accent-line"></div>
   </header>
 
-  <main class="container">
-    <!-- Auth Guard -->
-    <div id="messagesAuthGuard" class="card hidden" style="text-align:center;">
-      <div style="font-weight:800;margin-bottom:6px;">Log In to View &amp; Send Messages</div>
-      <p style="font-size:0.84rem;color:var(--text-muted);margin-bottom:12px;">Sign in to your account to chat directly with property owners and tenants.</p>
-      <a href="account.html" class="btn btn-teal">Go to Account →</a>
+  <main class="page-container">
+    <div id="messagesAuthGuard" class="alert-banner alert-error hidden">
+      Please sign in on the <a href="account.html" style="text-decoration:underline;">Profile</a> tab to send and read messages.
     </div>
 
-    <!-- Conversations List -->
-    <section id="threadsListCard" class="card">
-      <div class="section-header">
-        <div class="section-title">📥 Recent Conversations</div>
-        <span class="tag-pill tag-teal">Live Sync</span>
-      </div>
+    <div id="threadsListCard" class="card">
       <div id="threadsList"></div>
-    </section>
+    </div>
 
-    <!-- Active Chat Thread -->
-    <section id="activeChatCard" class="card hidden">
-      <div style="display:flex;align-items:center;justify-content:space-between;padding-bottom:10px;border-bottom:1px solid var(--border-light);margin-bottom:8px;">
+    <div id="activeChatCard" class="card hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--border-light);padding-bottom:10px;margin-bottom:8px;">
         <div>
-          <div id="chatPartnerTitle" style="font-weight:800;font-size:1rem;">Chat</div>
-          <div id="chatSubjectSub" style="font-size:0.76rem;color:var(--text-muted);">Direct Inquiry</div>
+          <div id="chatPartnerTitle" style="font-weight:800;font-size:1rem;color:var(--navy-dark);"></div>
+          <div id="chatSubjectSub" style="font-size:0.78rem;color:var(--text-muted);"></div>
         </div>
-        <button type="button" class="btn btn-outline" onclick="closeChatThread()">← All Chats</button>
+        <button type="button" id="backToThreadsBtn" class="btn btn-outline" style="padding:7px 12px;font-size:0.8rem;">← Back</button>
       </div>
 
-      <div id="typingIndicator" class="typing-pill"></div>
-
-      <div id="chatMessagesBox" class="chat-box"></div>
+      <div id="typingIndicator" style="font-size:0.76rem;color:var(--teal-dark);min-height:18px;margin-bottom:4px;"></div>
+      <div id="chatMessagesBox" class="chat-messages-box"></div>
 
       <form id="chatSendForm" style="display:flex;gap:8px;">
-        <input type="text" id="chatInput" class="form-control-box" placeholder="Type your message..." autocomplete="off" required>
+        <input type="text" id="chatInput" class="form-control" placeholder="Write a message..." required>
         <button type="submit" class="btn btn-teal">Send</button>
       </form>
-    </section>
+    </div>
   </main>
 
   <nav class="bottom-nav">
-    <a href="index.html" class="nav-item"><span>🏠</span><span>Explore</span></a>
-    <a href="requests.html" class="nav-item"><span>📋</span><span>Requests</span></a>
-    <a href="lister.html" class="nav-post-wrap">
-      <div class="nav-post-btn">+</div>
-      <span style="font-size:0.7rem;font-weight:700;color:#FFFFFF;margin-top:2px;">Post</span>
-    </a>
-    <a href="messages.html" class="nav-item active"><span>💬</span><span>Messages</span></a>
-    <a href="account.html" class="nav-item"><span>👤</span><span>Profile</span></a>
+    <a class="nav-item" href="index.html"><span>🏠</span><span>Explore</span></a>
+    <a class="nav-item" href="requests.html"><span>📋</span><span>Requests</span></a>
+    <div class="nav-post-wrap"><a class="nav-post-btn" href="lister.html" aria-label="Post a House">+</a></div>
+    <a class="nav-item active" href="messages.html"><span>💬</span><span>Messages</span></a>
+    <a class="nav-item" href="account.html"><span>👤</span><span>Profile</span></a>
   </nav>
 
   <script src="app.js"></script>
