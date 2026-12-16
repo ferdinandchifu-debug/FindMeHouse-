@@ -1,8 +1,8 @@
 const CONFIG = {
-  SCRIPT_URL: "PASTE_YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE",
-  CLOUDINARY_CLOUD_NAME: "PASTE_YOUR_CLOUDINARY_CLOUD_NAME",
-  CLOUDINARY_UPLOAD_PRESET: "PASTE_YOUR_UNSIGNED_UPLOAD_PRESET",
-  PAYSTACK_PUBLIC_KEY: "pk_test_PASTE_YOUR_PAYSTACK_PUBLIC_KEY",
+  SCRIPT_URL: "https://script.google.com/macros/s/AKfycby4zsA04kKRbN7UbVZ_6sIFcsoWRVaRdN9vMFjBp8vlpfqcaP9YUn4gk6GuxZlgH5nGTg/exec",
+  CLOUDINARY_CLOUD_NAME: "cdmgqtjq",
+  CLOUDINARY_UPLOAD_PRESET: "fkcusk2z",
+  PAYSTACK_PUBLIC_KEY: "pk_test_5b72d867a858bb28b0915cbed0877fafc942b5fe",
   VERIFICATION_FEE_NGN: 3000,
   OPAY_ACCOUNT_NUMBER: "9137239611",
   OPAY_ACCOUNT_NAME: "Ferdicop Global Enterprise",
@@ -236,7 +236,6 @@ async function initListerPage() {
     guardBanner.classList.remove("hidden");
   }
 
-  // Photo multi-upload handler (max 5 photos, auto-compressed)
   const photoInput = document.getElementById("photoFileInput");
   if (photoInput) {
     photoInput.addEventListener("change", async (e) => {
@@ -268,7 +267,6 @@ async function initListerPage() {
     });
   }
 
-  // Video single upload handler (max 20MB)
   const videoInput = document.getElementById("videoFileInput");
   if (videoInput) {
     videoInput.addEventListener("change", async (e) => {
@@ -442,7 +440,6 @@ function initMessagesPage() {
     return;
   }
 
-  // Check URL params if launched from a listing or request card
   const params = new URLSearchParams(window.location.search);
   const targetPhone = params.get("to");
   const targetName = params.get("name");
@@ -476,7 +473,6 @@ function initMessagesPage() {
       if (!text) return;
 
       msgInput.value = "";
-      // Optimistic instant drop on screen
       appendOptimisticBubble(text);
 
       await apiCall("sendMessage", {
@@ -585,7 +581,6 @@ async function refreshActiveChat() {
   });
   if (res.status !== "success") return;
 
-  // Typing indicator check
   const typingEl = document.getElementById("typingIndicator");
   if (typingEl) {
     typingEl.textContent = res.partnerTyping ? `${activeChatPartner.name} is typing...` : "";
@@ -623,7 +618,6 @@ function initAccountPage() {
 
   renderAccountView();
 
-  // Switch between Login & Sign Up tabs
   document.getElementById("showLoginTabBtn")?.addEventListener("click", () => {
     document.getElementById("loginFormBox").classList.remove("hidden");
     document.getElementById("signupFormBox").classList.add("hidden");
@@ -638,7 +632,6 @@ function initAccountPage() {
     document.getElementById("showLoginTabBtn").classList.remove("active");
   });
 
-  // Sign Up Submit (Blocks duplicate phone for SAME role, allows 1 Tenant + 1 Lister)
   document.getElementById("signupForm")?.addEventListener("submit", async (e) => {
     e.preventDefault();
     const payload = {
@@ -650,7 +643,6 @@ function initAccountPage() {
 
     const res = await apiCall("registerUser", payload);
     if (res.status === "success") {
-      // Immediately log user in and hide sign-up form
       setCurrentUser(res.user);
       renderAccountView();
       showAlert("profileAlert", "Account created and logged in!", "success");
@@ -659,7 +651,6 @@ function initAccountPage() {
     }
   });
 
-  // Log In Submit (Immediately hides login form and switches to Profile Dashboard)
   document.getElementById("loginForm")?.addEventListener("submit", async (e) => {
     e.preventDefault();
     const payload = {
@@ -678,7 +669,6 @@ function initAccountPage() {
     }
   });
 
-  // Manual OPay Transfer Verification Form
   document.getElementById("manualVerifyForm")?.addEventListener("submit", async (e) => {
     e.preventDefault();
     const user = getCurrentUser();
@@ -731,7 +721,6 @@ function renderAccountView() {
     return;
   }
 
-  // Logged in: completely hide Sign Up / Log In forms
   authSection.classList.add("hidden");
   profileSection.classList.remove("hidden");
 
@@ -767,7 +756,7 @@ function launchPaystackVerification() {
   const handler = PaystackPop.setup({
     key: CONFIG.PAYSTACK_PUBLIC_KEY,
     email: `${user.phone.replace(/\D/g, "")}@findmehouse.ng`,
-    amount: CONFIG.VERIFICATION_FEE_NGN * 100, // in kobo
+    amount: CONFIG.VERIFICATION_FEE_NGN * 100,
     currency: "NGN",
     ref: "FMH_VER_" + Date.now(),
     metadata: {
