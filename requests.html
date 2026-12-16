@@ -1,128 +1,114 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Property Requests — FindMeHouse</title>
-  <link rel="stylesheet" href="styles.css" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sourcing Requests — FindMeHouse</title>
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <a href="index.html" class="brand">
-        <div class="brand-title">Find<span>Me</span>House</div>
-        <div class="brand-sub">Tell us what you are looking for</div>
+
+  <header class="brand-hero">
+    <div class="top-bar">
+      <a href="index.html" class="brand-lockup">
+        <div class="brand-logo-box">📋</div>
+        <div>
+          <div class="brand-title">FindMeHouse</div>
+          <div class="brand-sub">Tenant &amp; Buyer Sourcing Board</div>
+        </div>
       </a>
       <div class="top-actions">
-        <a href="account.html#notifications" class="icon-btn">🔔 <span class="badge-dot" id="notifDot"></span></a>
-        <a href="account.html" class="icon-btn" id="headerAuthBtn">Account</a>
+        <a href="account.html" class="account-pill">👤 <span class="js-account-label">Account</span></a>
       </div>
+    </div>
+
+    <div class="hero-copy">
+      <h1>Post What Flat or Property You Need</h1>
+      <p>Tell landlords and direct agents your preferred area and budget so verified listers can contact you directly.</p>
+      <div class="hero-accent-bar"></div>
     </div>
   </header>
 
   <main class="container">
-    <div id="globalBanner" class="banner"></div>
+    <!-- Post Sourcing Request Card -->
+    <section class="card">
+      <div class="section-header">
+        <div class="section-title">✍️ Post a Sourcing Request</div>
+        <span class="tag-pill tag-peach">Free</span>
+      </div>
 
-    <div class="card">
-      <h1 class="section-title">Tell Us What You Need</h1>
-      <p class="muted">Can’t find the exact house, shop, or land you want? Submit your request and we will source matching options for you.</p>
+      <div id="requestAlert" class="alert-banner hidden"></div>
 
-      <form id="reqForm" onsubmit="submitRequest(event)">
-        <label for="reqName">Your Full Name *</label>
-        <input type="text" id="reqName" required placeholder="Full name" />
-
-        <div class="grid-2">
-          <div>
-            <label for="reqPhone">Phone / WhatsApp *</label>
-            <input type="tel" id="reqPhone" required placeholder="0803..." />
+      <form id="requestForm">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div class="form-group">
+            <label class="form-label">Your Name</label>
+            <input type="text" id="reqName" class="form-control-box" placeholder="Full Name" required>
           </div>
-          <div>
-            <label for="reqEmail">Email (Optional)</label>
-            <input type="email" id="reqEmail" placeholder="you@example.com" />
+          <div class="form-group">
+            <label class="form-label">Phone Number</label>
+            <input type="tel" id="reqPhone" class="form-control-box" placeholder="080..." required>
           </div>
         </div>
 
-        <div class="grid-2">
-          <div>
-            <label for="reqIntent">Intent</label>
-            <select id="reqIntent">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div class="form-group">
+            <label class="form-label">Property Needed</label>
+            <select id="reqType" class="form-control-box">
+              <option value="Flat">Flat</option>
+              <option value="Self-Con">Self-Con Apartment</option>
+              <option value="Duplex / Bungalow">Duplex / Bungalow</option>
+              <option value="Main-Street Shop">Main-Street Shop</option>
+              <option value="Land">Land</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Rent or Buy</label>
+            <select id="reqPurpose" class="form-control-box">
               <option value="For Rent">For Rent</option>
               <option value="For Sale">For Sale</option>
             </select>
           </div>
-          <div>
-            <label for="reqCategory">Property Type</label>
-            <select id="reqCategory">
-              <option value="Apartments">Apartments</option>
-              <option value="Houses">Houses</option>
-              <option value="Shops">Shops</option>
-              <option value="Land">Land</option>
-              <option value="Commercial">Commercial</option>
-            </select>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div class="form-group">
+            <label class="form-label">Preferred Area</label>
+            <input type="text" id="reqLocation" class="form-control-box" placeholder="e.g. Awada / Fegge" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Max Budget (₦)</label>
+            <input type="number" id="reqBudget" class="form-control-box" placeholder="e.g. 400000" required>
           </div>
         </div>
 
-        <div class="grid-2">
-          <div>
-            <label for="reqLocation">Preferred Location *</label>
-            <input type="text" id="reqLocation" required placeholder="e.g. Awada, Onitsha" />
-          </div>
-          <div>
-            <label for="reqBudget">Max Budget (₦)</label>
-            <input type="number" id="reqBudget" placeholder="e.g. 800000" />
-          </div>
+        <div class="form-group">
+          <label class="form-label">Additional Details</label>
+          <textarea id="reqDetails" rows="2" class="form-control-box" placeholder="e.g. Upstairs flat, fenced compound, needed before month end"></textarea>
         </div>
 
-        <label for="reqDetails">Requirements &amp; Notes</label>
-        <textarea id="reqDetails" placeholder="Room count, main street visibility, budget notes..."></textarea>
-
-        <div style="margin-top:14px;">
-          <button type="submit" class="btn btn-primary btn-full">Submit Sourcing Request</button>
-        </div>
+        <button type="submit" class="btn btn-teal btn-block">Post Request to Board →</button>
       </form>
+    </section>
+
+    <!-- Live Requests Feed -->
+    <div class="section-header">
+      <div class="section-title">📢 Active Tenant &amp; Buyer Requests</div>
     </div>
+    <section id="requestsFeed"></section>
   </main>
 
   <nav class="bottom-nav">
-    <a href="index.html" class="nav-link" data-tab="explore"><span class="nav-icon">🧭</span><span>Explore</span></a>
-    <a href="requests.html" class="nav-link" data-tab="requests"><span class="nav-icon">📝</span><span>Requests</span></a>
-    <a href="lister.html" class="nav-link" data-tab="post"><span class="nav-icon">➕</span><span>Post</span></a>
-    <a href="messages.html" class="nav-link" data-tab="messages"><span class="nav-icon">💬</span><span>Messages</span></a>
-    <a href="account.html" class="nav-link" data-tab="profile"><span class="nav-icon">👤</span><span>Profile</span></a>
+    <a href="index.html" class="nav-item"><span>🏠</span><span>Explore</span></a>
+    <a href="requests.html" class="nav-item active"><span>📋</span><span>Requests</span></a>
+    <a href="lister.html" class="nav-post-wrap">
+      <div class="nav-post-btn">+</div>
+      <span style="font-size:0.7rem;font-weight:700;color:#FFFFFF;margin-top:2px;">Post</span>
+    </a>
+    <a href="messages.html" class="nav-item"><span>💬</span><span>Messages</span></a>
+    <a href="account.html" class="nav-item"><span>👤</span><span>Profile</span></a>
   </nav>
 
   <script src="app.js"></script>
-  <script>
-    FMH.initHeaderAndNav('requests');
-    const u = FMH.getUser();
-    if (u) {
-      document.getElementById('reqName').value = u.fullName || '';
-      document.getElementById('reqPhone').value = u.phone || '';
-      document.getElementById('reqEmail').value = u.email || '';
-    }
-
-    async function submitRequest(e) {
-      e.preventDefault();
-      const res = await FMH.post({
-        action: 'submitRequest',
-        userId: u ? u.userId : 'GUEST',
-        requesterName: document.getElementById('reqName').value.trim(),
-        phone: document.getElementById('reqPhone').value.trim(),
-        email: document.getElementById('reqEmail').value.trim(),
-        intent: document.getElementById('reqIntent').value,
-        category: document.getElementById('reqCategory').value,
-        preferredLocation: document.getElementById('reqLocation').value.trim(),
-        maxBudget: document.getElementById('reqBudget').value,
-        details: document.getElementById('reqDetails').value.trim()
-      });
-
-      if (res.status === 'success') {
-        document.getElementById('reqForm').reset();
-        FMH.showBanner(res.message);
-      } else {
-        FMH.showBanner(res.message || 'Could not submit request.', true);
-      }
-    }
-  </script>
 </body>
 </html>
