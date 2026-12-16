@@ -1,84 +1,329 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>FindMeHouse — Find or List Houses & Properties Directly</title>
-  <link rel="stylesheet" href="styles.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FindMeHouse — Homes, Lands &amp; Real Estate</title>
+  <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <header class="hero-header">
-    <div class="top-bar">
-      <a class="brand-lockup" href="index.html">
-        <div class="brand-badge">🏠</div>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="index.html" class="brand">
+        <div class="brand-mark">🏠</div>
         <div>
-          <div class="brand-title">FindMeHouse</div>
-          <div class="brand-sub">Direct connection to houses, flats, land &amp; shops</div>
+          <div class="brand-title">Find<span>Me</span>House</div>
+          <div class="brand-sub">Direct connection to homes, lands &amp; real estate</div>
         </div>
       </a>
-      <div class="header-actions">
-        <a class="icon-chip" href="index.html#availableHousesHeading">❤️ <span class="js-saved-count">0</span></a>
-        <a class="icon-chip" href="account.html">👤 <span class="js-account-label">Account</span></a>
+      <div class="top-actions">
+        <a href="account.html#notifications" class="icon-btn" title="Notifications">
+          🔔 <span class="badge-dot" id="notifDot"></span>
+        </a>
+        <button type="button" class="icon-btn" onclick="toggleSavedFilter()" title="Saved Listings">
+          🔖 <span id="savedCountBadge">0</span>
+        </button>
+        <a href="account.html" class="icon-btn" id="headerAuthBtn">Account</a>
       </div>
     </div>
-
-    <h1 class="hero-title">Find or List Houses &amp; Properties Directly</h1>
-    <p class="hero-copy">
-      Browse available houses, flats, self-con apartments, duplexes, bungalows, shops, warehouses, and land—or open the Lister Portal to post and manage houses.
-    </p>
-    <div class="hero-accent-line"></div>
   </header>
 
-  <main class="page-container">
-    <div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;">
-        <h2 style="font-size:1.05rem;font-weight:800;color:var(--navy-dark);">🔍 Search Houses &amp; Properties</h2>
-        <span class="tag-pill tag-teal">Direct Deals</span>
+  <section class="hero-banner">
+    <div class="hero-inner">
+      <h1 class="hero-title">Find your next <span>House</span></h1>
+      <p class="hero-sub">Browse available flats, self-con, apartments, homes, lands, and shops or open the lister portal to post and manage properties.</p>
+      <div class="hero-accent"></div>
+    </div>
+  </section>
+
+  <main class="container">
+    <div id="globalBanner" class="banner"></div>
+
+    <!-- Gateway Block (Browse First) -->
+    <section class="card" id="gatewayCard">
+      <h2 class="section-title">Get Started</h2>
+      <p class="muted">Browse available flats, self-con, apartments, homes, lands, and shops or open the lister portal to post and manage properties.</p>
+      <div class="gateway-grid">
+        <button type="button" class="role-card" onclick="focusExplore()">
+          <div class="role-icon">🏠</div>
+          <div>
+            <span class="badge badge-intent">Buyer / Tenant</span>
+            <h3 style="margin-top:6px;">Explore Listings</h3>
+            <p class="muted">Search by rent or buy, location, property type, or shop visibility.</p>
+          </div>
+          <span class="btn btn-navy btn-sm">Browse Now →</span>
+        </button>
+        <a href="lister.html" class="role-card">
+          <div class="role-icon">✏️</div>
+          <div>
+            <span class="badge badge-verified">Landlord / Agent / Attorney</span>
+            <h3 style="margin-top:6px;">Lister &amp; Landlord Portal</h3>
+            <p class="muted">Post properties for review, manage status, and apply for verification.</p>
+          </div>
+          <span class="btn btn-teal btn-sm">Open Lister Portal →</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- 3-Part Search & Filters -->
+    <section class="card" id="searchPanel">
+      <div class="segmented" id="intentSeg">
+        <button type="button" class="seg-btn active" data-intent="All" onclick="setIntent('All')">All</button>
+        <button type="button" class="seg-btn" data-intent="For Rent" onclick="setIntent('For Rent')">For Rent</button>
+        <button type="button" class="seg-btn" data-intent="For Sale" onclick="setIntent('For Sale')">For Sale</button>
       </div>
 
-      <div class="pill-tabs">
-        <button type="button" class="pill-tab js-purpose-tab active" data-purpose="All">🏠 All</button>
-        <button type="button" class="pill-tab js-purpose-tab" data-purpose="For Rent">🔑 For Rent</button>
-        <button type="button" class="pill-tab js-purpose-tab" data-purpose="For Sale">🏷️ For Sale</button>
+      <div class="grid-2">
+        <div>
+          <label for="searchLocation">Location / Area</label>
+          <input type="text" id="searchLocation" placeholder="e.g. Awada, Onitsha, Obosi" oninput="renderListings()" />
+        </div>
+        <div>
+          <label for="searchKeyword">Keyword / Title</label>
+          <input type="text" id="searchKeyword" placeholder="e.g. 3-bedroom, self-con, shop, plot" oninput="renderListings()" />
+        </div>
       </div>
 
-      <div class="form-group">
-        <input type="text" id="filterLocation" class="form-control" placeholder="📍 Location / Area (e.g. Awada, Onitsha)">
+      <div class="grid-2">
+        <div>
+          <label for="maxBudgetFilter">Max Budget (₦)</label>
+          <input type="number" id="maxBudgetFilter" placeholder="Any price" oninput="renderListings()" />
+        </div>
+        <div class="checkbox-row" style="padding-top: 22px;">
+          <input type="checkbox" id="verifiedOnlyFilter" onchange="renderListings()" />
+          <label for="verifiedOnlyFilter" style="margin:0; font-weight:600;">Verified only</label>
+        </div>
       </div>
+    </section>
 
-      <div class="form-group">
-        <input type="text" id="filterKeyword" class="form-control" placeholder="🔎 Keyword / Title (e.g. 2 Bedroom House or Flat)">
-      </div>
-
-      <div class="form-group">
-        <select id="filterType" class="form-control">
-          <option value="">All Property Types</option>
-          <option value="House">House</option>
-          <option value="Flat (1, 2, 3+ Bedroom)">Flat (1, 2, 3+ Bedroom)</option>
-          <option value="Self-Con Apartment">Self-Con Apartment</option>
-          <option value="Duplex">Duplex</option>
-          <option value="Bungalow">Bungalow</option>
-          <option value="Shop">Shop</option>
-          <option value="Warehouse">Warehouse</option>
-          <option value="Land / Plot">Land / Plot</option>
-        </select>
-      </div>
-
-      <button type="button" id="searchListingsBtn" class="btn btn-teal btn-full">🔎 Search Houses</button>
+    <!-- Category Pills -->
+    <div class="pill-row" id="categoryPills">
+      <button class="pill active" data-cat="All" onclick="setCategory('All')">All</button>
+      <button class="pill" data-cat="Houses" onclick="setCategory('Houses')">Houses</button>
+      <button class="pill" data-cat="Apartments" onclick="setCategory('Apartments')">Apartments</button>
+      <button class="pill" data-cat="Land" onclick="setCategory('Land')">Land</button>
+      <button class="pill" data-cat="Shops" onclick="setCategory('Shops')">Shops</button>
+      <button class="pill" data-cat="Commercial" onclick="setCategory('Commercial')">Commercial</button>
+      <button class="pill" data-cat="Short Lets" onclick="setCategory('Short Lets')">Short Lets</button>
     </div>
 
-    <h2 id="availableHousesHeading" class="section-heading js-available-heading">Available Houses &amp; Properties</h2>
+    <!-- Results Header & Sort -->
+    <div class="results-bar">
+      <div>
+        <strong id="resultsHeading">Featured Properties &amp; Lands</strong>
+        <div class="muted" id="resultsCount">Loading listings...</div>
+      </div>
+      <select id="sortSelect" onchange="renderListings()">
+        <option value="newest">Sort: Newest First</option>
+        <option value="price_asc">Price: Low to High</option>
+        <option value="price_desc">Price: High to Low</option>
+        <option value="verified">Verified Listers First</option>
+      </select>
+    </div>
+
+    <!-- Listings Feed -->
     <div id="listingsFeed"></div>
+
+    <!-- Listing Details Section -->
+    <div id="listingDetailCard" class="card" style="display:none;"></div>
   </main>
 
   <nav class="bottom-nav">
-    <a class="nav-item active" href="index.html"><span>🏠</span><span>Explore</span></a>
-    <a class="nav-item" href="requests.html"><span>📋</span><span>Requests</span></a>
-    <div class="nav-post-wrap"><a class="nav-post-btn" href="lister.html" aria-label="Post a House">+</a></div>
-    <a class="nav-item" href="messages.html"><span>💬</span><span>Messages</span></a>
-    <a class="nav-item" href="account.html"><span>👤</span><span>Profile</span></a>
+    <a href="index.html" class="nav-link" data-tab="explore"><span class="nav-icon">🧭</span><span>Explore</span></a>
+    <a href="requests.html" class="nav-link" data-tab="requests"><span class="nav-icon">📝</span><span>Requests</span></a>
+    <a href="lister.html" class="nav-link" data-tab="post"><span class="nav-icon">+</span><span>Post</span></a>
+    <a href="messages.html" class="nav-link" data-tab="messages"><span class="nav-icon">💬</span><span>Messages</span></a>
+    <a href="account.html" class="nav-link" data-tab="profile"><span class="nav-icon">👤</span><span>Profile</span></a>
   </nav>
 
   <script src="app.js"></script>
+  <script>
+    let listings = [];
+    let intent = 'All';
+    let category = 'All';
+    let savedOnly = false;
+
+    FMH.initHeaderAndNav('explore');
+    loadListings();
+
+    async function loadListings() {
+      try {
+        const res = await FMH.get({ action: 'getListings' });
+        if (res.status === 'success') {
+          listings = res.listings || [];
+          renderListings();
+        }
+      } catch (e) {
+        document.getElementById('resultsCount').textContent = 'Unable to load listings.';
+      }
+    }
+
+    function focusExplore() {
+      savedOnly = false;
+      renderListings();
+      document.getElementById('searchPanel').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function setIntent(val) {
+      intent = val;
+      document.querySelectorAll('#intentSeg .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.intent === val));
+      renderListings();
+    }
+
+    function setCategory(cat) {
+      category = cat;
+      savedOnly = false;
+      document.querySelectorAll('#categoryPills .pill').forEach(p => p.classList.toggle('active', p.dataset.cat === cat));
+      renderListings();
+    }
+
+    function toggleSavedFilter() {
+      savedOnly = !savedOnly;
+      renderListings();
+      document.getElementById('resultsHeading').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function renderListings() {
+      const savedIds = FMH.getSavedIds();
+      const loc = (document.getElementById('searchLocation').value || '').trim().toLowerCase();
+      const kw = (document.getElementById('searchKeyword').value || '').trim().toLowerCase();
+      const maxBudget = Number(document.getElementById('maxBudgetFilter').value || 0);
+      const verifiedOnly = document.getElementById('verifiedOnlyFilter').checked;
+      const sortBy = document.getElementById('sortSelect').value;
+
+      let filtered = listings.filter(item => {
+        if (savedOnly && !savedIds.includes(item.Listing_ID)) return false;
+        if (intent !== 'All' && item.Intent !== intent) return false;
+        if (category !== 'All' && item.Category !== category) return false;
+        if (maxBudget > 0 && Number(item.Price || 0) > maxBudget) return false;
+        if (verifiedOnly && !String(item.Verified_Status || '').toLowerCase().includes('verified')) return false;
+
+        if (loc) {
+          const hayLoc = `${item.State || ''} ${item.City_Area || ''} ${item.Landmark_Address || ''}`.toLowerCase();
+          if (!hayLoc.includes(loc)) return false;
+        }
+
+        if (kw) {
+          const hayKw = `${item.Title || ''} ${item.Category || ''} ${item.Amenities || ''} ${item.Description || ''}`.toLowerCase();
+          if (!hayKw.includes(kw)) return false;
+        }
+        return true;
+      });
+
+      if (sortBy === 'price_asc') filtered.sort((a, b) => Number(a.Price || 0) - Number(b.Price || 0));
+      else if (sortBy === 'price_desc') filtered.sort((a, b) => Number(b.Price || 0) - Number(a.Price || 0));
+      else if (sortBy === 'verified') {
+        filtered.sort((a, b) => {
+          const av = String(a.Verified_Status || '').toLowerCase().includes('verified') ? 1 : 0;
+          const bv = String(b.Verified_Status || '').toLowerCase().includes('verified') ? 1 : 0;
+          return bv - av;
+        });
+      }
+
+      document.getElementById('resultsHeading').textContent = savedOnly
+        ? 'Saved Listings'
+        : (category === 'All' ? 'Featured Properties & Lands' : category);
+      document.getElementById('resultsCount').textContent = `${filtered.length} matching listing${filtered.length === 1 ? '' : 's'}`;
+
+      const feed = document.getElementById('listingsFeed');
+      if (!filtered.length) {
+        feed.innerHTML = `<div class="card"><p class="muted">No matching listings found. Try adjusting filters or submit a request under <a href="requests.html">Requests</a>.</p></div>`;
+        return;
+      }
+
+      feed.innerHTML = filtered.map(item => {
+        const img = (item.Image_URLs || '').split(',')[0].trim() || FMH_DEFAULT_IMG;
+        const verified = String(item.Verified_Status || '').toLowerCase().includes('verified');
+        const isSaved = savedIds.includes(item.Listing_ID);
+
+        const specs = [];
+        if (item.Category === 'Shops' || item.Category === 'Commercial') {
+          if (String(item.Main_Street_Visibility).toLowerCase() === 'yes') specs.push('Main Street Visibility');
+          if (item.Size_SQM) specs.push(item.Size_SQM);
+        } else if (item.Category === 'Land') {
+          if (item.Size_SQM) specs.push(item.Size_SQM);
+          if (item.Title_Doc) specs.push(item.Title_Doc);
+        } else {
+          if (item.Bedrooms) specs.push(`${item.Bedrooms} Beds`);
+          if (item.Bathrooms) specs.push(`${item.Bathrooms} Baths`);
+        }
+        if (item.Amenities) specs.push(item.Amenities.split(',')[0].trim());
+
+        return `
+          <article class="listing-card">
+            <img class="listing-img" src="${FMH.escapeHtml(img)}" alt="${FMH.escapeHtml(item.Title)}" onerror="this.src='${FMH_DEFAULT_IMG}'" />
+            <div class="listing-body">
+              <div class="badge-row">
+                <span class="badge badge-intent">${FMH.escapeHtml(item.Intent || 'Listing')}</span>
+                <span class="badge badge-neutral">${FMH.escapeHtml(item.Category || '')}</span>
+                ${verified ? `<span class="badge badge-verified">✓ ${FMH.escapeHtml(item.Verified_Status)}</span>` : ''}
+              </div>
+              <h3>${FMH.escapeHtml(item.Title)}</h3>
+              <div class="muted">${FMH.escapeHtml(item.City_Area || '')}${item.Landmark_Address ? ' • ' + FMH.escapeHtml(item.Landmark_Address) : ''}</div>
+              <div class="price">${FMH.formatPrice(item.Price)} <span>${FMH.escapeHtml(item.Billing_Cycle || '')}</span></div>
+              ${specs.length ? `<div class="specs">${FMH.escapeHtml(specs.join(' • '))}</div>` : ''}
+              <div class="lister-line">
+                Listed by: <strong>${FMH.escapeHtml(item.Listed_By_Name || 'Property Lister')}</strong>
+                ${item.Lister_Role ? ` (${FMH.escapeHtml(item.Lister_Role)})` : ''}
+              </div>
+              <div class="card-actions">
+                <button type="button" class="btn btn-outline btn-sm" onclick="openDetails('${FMH.escapeHtml(item.Listing_ID)}')">View Details</button>
+                <button type="button" class="btn btn-primary btn-sm" onclick="startInquiry('${FMH.escapeHtml(item.Listing_ID)}')">Contact</button>
+                <button type="button" class="btn btn-outline btn-sm" style="flex:0;" onclick="toggleSave('${FMH.escapeHtml(item.Listing_ID)}')">${isSaved ? 'Saved' : 'Save'}</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function openDetails(listingId) {
+      const item = listings.find(x => x.Listing_ID === listingId);
+      if (!item) return;
+      FMH.post({ action: 'incrementViews', listingId }).catch(() => {});
+
+      const card = document.getElementById('listingDetailCard');
+      card.style.display = 'block';
+      card.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <h3 class="section-title" style="margin:0;">${FMH.escapeHtml(item.Title)}</h3>
+          <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('listingDetailCard').style.display='none'">Close</button>
+        </div>
+        <div class="price">${FMH.formatPrice(item.Price)} <span>${FMH.escapeHtml(item.Billing_Cycle || '')}</span></div>
+        <p class="muted" style="margin-bottom:8px;">Location: ${FMH.escapeHtml(item.City_Area || '')}, ${FMH.escapeHtml(item.State || '')} (${FMH.escapeHtml(item.Landmark_Address || '')})</p>
+        <p style="margin-bottom:10px;">${FMH.escapeHtml(item.Description || 'No additional description provided.')}</p>
+        <p class="muted" style="margin-bottom:12px;">Listed by: <strong>${FMH.escapeHtml(item.Listed_By_Name || '')}</strong> • ${FMH.escapeHtml(item.Verified_Status || '')}</p>
+        <button type="button" class="btn btn-primary btn-full" onclick="startInquiry('${FMH.escapeHtml(item.Listing_ID)}')">Message Lister About This Property</button>
+      `;
+      card.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function startInquiry(listingId) {
+      const item = listings.find(x => x.Listing_ID === listingId);
+      if (!item) return;
+      localStorage.setItem('fmh_pending_inquiry', JSON.stringify({
+        listingId: item.Listing_ID,
+        listingTitle: item.Title,
+        receiverId: item.Lister_ID || 'USR-ADMIN',
+        receiverName: item.Listed_By_Name || 'Property Lister'
+      }));
+      window.location.href = 'messages.html';
+    }
+
+    async function toggleSave(listingId) {
+      const ids = FMH.getSavedIds();
+      const idx = ids.indexOf(listingId);
+      if (idx === -1) ids.push(listingId);
+      else ids.splice(idx, 1);
+      FMH.setSavedIds(ids);
+      document.getElementById('savedCountBadge').textContent = ids.length;
+      renderListings();
+
+      const user = FMH.getUser();
+      if (user) {
+        FMH.post({ action: 'toggleSave', userId: user.userId, listingId }).catch(() => {});
+      }
+    }
+  </script>
 </body>
 </html>
