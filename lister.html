@@ -3,163 +3,128 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Lister &amp; Landlord Portal — FindMeHouse</title>
+  <title>List a House — FindMeHouse</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-
-  <header class="brand-hero">
+  <header class="hero-header">
     <div class="top-bar">
-      <a href="index.html" class="brand-lockup">
-        <div class="brand-logo-box">🔑</div>
+      <a class="brand-lockup" href="index.html">
+        <div class="brand-badge">🔑</div>
         <div>
-          <div class="brand-title">FindMeHouse</div>
-          <div class="brand-sub">Lister &amp; Landlord Management Portal</div>
+          <div class="brand-title">Lister Portal</div>
+          <div class="brand-sub">Post houses, flats, shops, warehouses &amp; land</div>
         </div>
       </a>
-      <div class="top-actions">
-        <a href="account.html" class="account-pill">👤 <span class="js-account-label">Account</span></a>
-      </div>
+      <a class="icon-chip" href="account.html">👤 <span class="js-account-label">Account</span></a>
     </div>
-
-    <div class="hero-copy">
-      <h1>Post &amp; Manage Your Flats &amp; Properties</h1>
-      <p>Upload photos or a short walkthrough video directly from your phone and connect with verified tenants and buyers.</p>
-      <div class="hero-accent-bar"></div>
-    </div>
+    <h1 class="hero-title">List a House or Property</h1>
+    <p class="hero-copy">Upload photos or a short walkthrough video and submit your house for review.</p>
+    <div class="hero-accent-line"></div>
   </header>
 
-  <main class="container">
-    <!-- Auth Guard Notice -->
-    <div id="listerAuthNotice" class="card hidden" style="border-left:4px solid var(--warning);">
-      <div style="font-weight:800;margin-bottom:4px;">Sign In Required to Post</div>
-      <p style="font-size:0.84rem;color:var(--text-muted);margin-bottom:10px;">Please create or log in to your Landlord / Agent / Attorney account first so your listings stay linked to your profile.</p>
-      <a href="account.html" class="btn btn-navy">Go to Account / Sign In →</a>
+  <main class="page-container">
+    <div id="listerAuthNotice" class="alert-banner alert-error hidden">
+      You are not signed in yet. <a href="account.html" style="text-decoration:underline;">Sign in or create an account on Profile</a> so your house links to your contact details.
     </div>
 
-    <!-- Verification Promo Card -->
-    <section class="card role-card">
-      <span class="tag-pill tag-teal">Trust Badge</span>
-      <div class="role-card-row">
-        <div class="role-card-info">
-          <div class="role-card-title">🛡️ Get Verified Lister Status</div>
-          <div class="role-card-desc">Boost tenant confidence and rank higher with an official Verified Lister badge (₦3,000).</div>
-        </div>
-        <a href="account.html#verifySection" class="btn btn-teal">Verify Now →</a>
-      </div>
-    </section>
+    <div id="listerAlert" class="hidden"></div>
 
-    <!-- Portfolio Stats -->
     <div class="stats-grid">
-      <div class="stat-tile">
-        <div class="stat-num" id="statTotal">0</div>
-        <div class="stat-label">Total Posted</div>
+      <div class="stat-box">
+        <div id="statTotal" class="stat-num">0</div>
+        <div class="stat-label">Total Houses</div>
       </div>
-      <div class="stat-tile">
-        <div class="stat-num" id="statApproved" style="color:var(--success);">0</div>
-        <div class="stat-label">Live Approved</div>
+      <div class="stat-box">
+        <div id="statApproved" class="stat-num">0</div>
+        <div class="stat-label">Approved</div>
       </div>
-      <div class="stat-tile">
-        <div class="stat-num" id="statPending" style="color:var(--warning);">0</div>
-        <div class="stat-label">Pending Review</div>
+      <div class="stat-box">
+        <div id="statPending" class="stat-num">0</div>
+        <div class="stat-label">Pending</div>
       </div>
     </div>
 
-    <!-- Post Property Form Card -->
-    <section class="card">
-      <div class="section-header">
-        <div class="section-title">➕ Post New Flat or Property</div>
-      </div>
-
-      <div id="listerAlert" class="alert-banner hidden"></div>
-
+    <div class="card">
       <form id="listingForm">
         <div class="form-group">
-          <label class="form-label">Listing Title</label>
-          <input type="text" id="propTitle" class="form-control-box" placeholder="e.g. Neat 2-Bedroom Flat with Constant Water" required>
+          <label class="form-label" for="propTitle">Listing Title</label>
+          <input type="text" id="propTitle" class="form-control" placeholder="e.g. Spacious 3 Bedroom House in Awada" required>
         </div>
 
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div class="grid-2">
           <div class="form-group">
-            <label class="form-label">Property Type</label>
-            <select id="propType" class="form-control-box" required>
-              <option value="Flat">Flat</option>
-              <option value="Self-Con">Self-Con Apartment</option>
-              <option value="Duplex / Bungalow">Duplex / Bungalow</option>
-              <option value="Main-Street Shop">Main-Street Shop</option>
-              <option value="Land">Land</option>
+            <label class="form-label" for="propType">Property Type</label>
+            <select id="propType" class="form-control">
+              <option value="House">House</option>
+              <option value="Flat (1, 2, 3+ Bedroom)">Flat (1, 2, 3+ Bedroom)</option>
+              <option value="Self-Con Apartment">Self-Con Apartment</option>
+              <option value="Duplex">Duplex</option>
+              <option value="Bungalow">Bungalow</option>
+              <option value="Shop">Shop</option>
+              <option value="Warehouse">Warehouse</option>
+              <option value="Land / Plot">Land / Plot</option>
             </select>
           </div>
 
           <div class="form-group">
-            <label class="form-label">Purpose</label>
-            <select id="propPurpose" class="form-control-box" required>
+            <label class="form-label" for="propPurpose">Purpose</label>
+            <select id="propPurpose" class="form-control">
               <option value="For Rent">For Rent</option>
               <option value="For Sale">For Sale</option>
             </select>
           </div>
         </div>
 
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div class="grid-2">
           <div class="form-group">
-            <label class="form-label">Price (₦)</label>
-            <input type="number" id="propPrice" class="form-control-box" placeholder="e.g. 450000" required>
+            <label class="form-label" for="propPrice">Price (₦)</label>
+            <input type="number" id="propPrice" class="form-control" placeholder="e.g. 650000" min="0" required>
           </div>
 
           <div class="form-group">
-            <label class="form-label">Location / Area</label>
-            <input type="text" id="propLocation" class="form-control-box" placeholder="e.g. Awada, Obosi" required>
+            <label class="form-label" for="propLocation">Location / Area</label>
+            <input type="text" id="propLocation" class="form-control" placeholder="e.g. Awada, Obosi" required>
           </div>
         </div>
 
         <div class="form-group">
-          <label class="form-label">Property Description &amp; Features</label>
-          <textarea id="propDesc" rows="3" class="form-control-box" placeholder="Mention bedrooms, tiled floors, fenced compound, prepaid meter, road access..." required></textarea>
+          <label class="form-label" for="propAmenities">Features / Landmarks</label>
+          <input type="text" id="propAmenities" class="form-control" placeholder="e.g. Fenced compound, borehole, tarred road">
         </div>
 
-        <!-- Direct Image Upload -->
         <div class="form-group">
-          <label class="form-label">Upload Property Photos (Up to 5 photos, auto-compressed)</label>
-          <label class="upload-box" style="display:block;">
-            <div style="font-weight:700;color:var(--navy-dark);">📸 Tap to Select Photos from Phone</div>
-            <div style="font-size:0.76rem;color:var(--text-muted);">Automatically converts to fast web URLs</div>
-            <input type="file" id="photoFileInput" accept="image/*" multiple style="display:none;">
-          </label>
+          <label class="form-label" for="propDesc">Description</label>
+          <textarea id="propDesc" class="form-control" placeholder="Share clear details about rooms, access road, and terms..."></textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="photoFileInput">House Photos (Up to 5)</label>
+          <input type="file" id="photoFileInput" class="form-control" accept="image/*" multiple>
           <div id="photoPreviewStrip" class="preview-strip"></div>
         </div>
 
-        <!-- Direct Short Video Upload -->
         <div class="form-group">
-          <label class="form-label">Optional Walkthrough Video (Max 20MB / ~30 secs)</label>
-          <label class="upload-box" style="display:block;">
-            <div style="font-weight:700;color:var(--teal-main);">🎥 Tap to Select Short Video</div>
-            <div style="font-size:0.76rem;color:var(--text-muted);">MP4 / MOV up to 20MB</div>
-            <input type="file" id="videoFileInput" accept="video/*" style="display:none;">
-          </label>
+          <label class="form-label" for="videoFileInput">Walkthrough Video (Optional, max 20MB)</label>
+          <input type="file" id="videoFileInput" class="form-control" accept="video/*">
         </div>
 
-        <div id="mediaUploadStatus" style="font-size:0.8rem;font-weight:700;color:var(--teal-main);margin-bottom:12px;"></div>
+        <p id="mediaUploadStatus" style="font-size:0.82rem;color:var(--text-muted);margin-bottom:12px;"></p>
 
-        <button type="submit" id="submitListingBtn" class="btn btn-teal btn-block">Submit Listing for Review →</button>
+        <button type="submit" id="submitListingBtn" class="btn btn-teal btn-full">Submit Listing for Review →</button>
       </form>
-    </section>
-
-    <!-- My Listings List -->
-    <div class="section-header">
-      <div class="section-title">📋 My Submitted Properties</div>
     </div>
-    <section id="myListingsContainer"></section>
+
+    <h2 class="section-heading">My Submitted Houses</h2>
+    <div id="myListingsContainer"></div>
   </main>
 
   <nav class="bottom-nav">
-    <a href="index.html" class="nav-item"><span>🏠</span><span>Explore</span></a>
-    <a href="requests.html" class="nav-item"><span>📋</span><span>Requests</span></a>
-    <a href="lister.html" class="nav-post-wrap">
-      <div class="nav-post-btn">+</div>
-      <span style="font-size:0.7rem;font-weight:700;color:var(--teal-bright);margin-top:2px;">Post</span>
-    </a>
-    <a href="messages.html" class="nav-item"><span>💬</span><span>Messages</span></a>
-    <a href="account.html" class="nav-item"><span>👤</span><span>Profile</span></a>
+    <a class="nav-item" href="index.html"><span>🏠</span><span>Explore</span></a>
+    <a class="nav-item" href="requests.html"><span>📋</span><span>Requests</span></a>
+    <div class="nav-post-wrap"><a class="nav-post-btn" href="lister.html" aria-label="Post a House">+</a></div>
+    <a class="nav-item" href="messages.html"><span>💬</span><span>Messages</span></a>
+    <a class="nav-item" href="account.html"><span>👤</span><span>Profile</span></a>
   </nav>
 
   <script src="app.js"></script>
