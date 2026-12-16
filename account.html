@@ -47,7 +47,8 @@
     </div>
 
     <!-- Sign Up / Log In -->
-    <div class="card">
+        <!-- Sign Up / Log In -->
+    <div class="card" id="authCard">
       <div class="segmented">
         <button type="button" class="seg-btn active" id="btnShowSignup" onclick="setMode('signup')">Sign Up</button>
         <button type="button" class="seg-btn" id="btnShowLogin" onclick="setMode('login')">Log In</button>
@@ -176,14 +177,17 @@
       FMH.showBanner('Logged out.');
     }
 
-    async function renderProfileState() {
+        async function renderProfileState() {
       const card = document.getElementById('profileCard');
+      const authCard = document.getElementById('authCard');
       if (!user) {
         card.style.display = 'none';
+        if (authCard) authCard.style.display = 'block';
         document.getElementById('notifList').innerHTML = `<p class="muted">Sign in to view notifications.</p>`;
         return;
       }
 
+      if (authCard) authCard.style.display = 'none';
       card.style.display = 'block';
       document.getElementById('pName').textContent = user.fullName;
       document.getElementById('pMeta').textContent = `${user.role} • ${user.phone}`;
