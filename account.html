@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Account &amp; Profile — FindMeHouse</title>
   <link rel="stylesheet" href="styles.css" />
+  <script src="https://js.paystack.co/v1/inline.js"></script>
 </head>
 <body>
   <header class="topbar">
@@ -43,11 +44,35 @@
         <div class="stat-box"><div class="stat-num" id="pChats">0</div><div class="stat-label">Chats</div></div>
       </div>
 
-      <button type="button" class="btn btn-outline btn-sm" onclick="logout()">Log Out</button>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-outline btn-sm" onclick="logout()">Log Out</button>
+        <button type="button" class="btn btn-primary btn-sm" id="btnApplyVerify" onclick="toggleVerifyForm()" style="display:none;">Apply for Verification</button>
+      </div>
+
+      <!-- Paid Verification Form -->
+      <form id="verificationForm" style="display:none; margin-top:16px; padding-top:14px; border-top:1px solid #e5e7eb;" onsubmit="payAndSubmitVerification(event)">
+        <h3 class="section-title" style="font-size:1.05rem; margin-bottom:4px;">Apply for Verification</h3>
+        <p class="muted" style="margin-bottom:10px;">
+          Verification Fee: <strong id="verifyFeeText">Loading...</strong>
+        </p>
+
+        <label for="verifyIdRef">ID / NIN / CAC Reference *</label>
+        <input type="text" id="verifyIdRef" required placeholder="Enter NIN, Voter's Card, or CAC number" />
+
+        <label for="verifyEmail" style="margin-top:8px;">Email for Paystack Receipt *</label>
+        <input type="email" id="verifyEmail" required placeholder="you@example.com" />
+
+        <label for="verifyNotes" style="margin-top:8px;">Additional Notes (Optional)</label>
+        <input type="text" id="verifyNotes" placeholder="Office address or agency details" />
+
+        <div style="margin-top:12px; display:flex; gap:8px;">
+          <button type="submit" class="btn btn-primary btn-sm" id="btnSubmitVerify">Pay &amp; Submit Verification</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="toggleVerifyForm(false)">Cancel</button>
+        </div>
+      </form>
     </div>
 
     <!-- Sign Up / Log In -->
-        <!-- Sign Up / Log In -->
     <div class="card" id="authCard">
       <div class="segmented">
         <button type="button" class="seg-btn active" id="btnShowSignup" onclick="setMode('signup')">Sign Up</button>
@@ -117,7 +142,10 @@
 
   <script src="app.js"></script>
   <script>
+    const PAYSTACK_PUBLIC_KEY = 'pk_live_a6c53259f28924f94e67ed471e440859a9ddc12c';
+    let currentVerifyFee = 5000;
     let user = FMH.getUser();
+
     FMH.initHeaderAndNav('profile');
     renderProfileState();
 
@@ -177,6 +205,111 @@
       FMH.showBanner('Logged out.');
     }
 
+    function updateVerifyButtonVisibility() {
+      const btn = document.getElementById('btnApplyVerify');
+      if (!btn || !user) return;
+      const badge = String(user.badgeLabel || user.verified || '').toLowerCase();
+      const isAlreadyVerified = badge.includes('verified') && !badge.includes('unverified');
+      btn.style.display = isAlreadyVerified ? 'none' : 'inline-block';
+    }
+
+    async function toggleVerifyForm(forceState) {
+      const form = document.getElementById('verificationForm');
+      if (!form || !user) return;
+      const show = typeof forceState === 'boolean' ? forceState : form.style.display === 'none';
+      form.style.display = show ? 'block' : 'none';
+
+      if (show) {
+        document.getElementById('verifyEmail').value = user.email || '';
+        document.getElementById('verifyFeeText').textContent = 'Loading fee...';
+        try {
+          const res = await FMH.get({ action: 'getSettings' });
+          if (res && res.status === 'success' && res.settings) {
+            const role = String(user.role || '').toLowerCase();
+            const isAgency = role.includes('agent') || role.includes('attorney');
+            const rawFee = isAgency ? res.settings.VERIFICATION_FEE_AGENCY : res.settings.VERIFICATION_FEE_LANDLORD;
+            currentVerifyFee = Number(rawFee) || (isAgency ? 15000 : 5000);
+          }
+        } catch (err) {
+          const role = String(user.role || '').toLowerCase();
+          currentVerifyFee = (role.includes('agent') || role.includes('attorney')) ? 15000 : 5000;
+        }
+        document.getElementById('verifyFeeText').textContent = `₦${currentVerifyFee.toLocaleString()}`;
+      }
+    }
+
+    function payAndSubmitVerification(e) {
+      e.preventDefault();
+      if (!user) return;
+
+      const idOrCacRef = document.getElementById('verifyIdRef').value.trim();
+      const email = document.getElementById('verifyEmail').value.trim();
+      const notes = document.getElementById('verifyNotes').value.trim();
+
+      if (!idOrCacRef || !email) {
+        FMH.showBanner('Please enter your ID/CAC reference and email.', true);
+        return;
+      }
+
+      if (typeof PaystackPop === 'undefined') {
+        FMH.showBanner('Payment script failed to load. Please check your internet connection.', true);
+        return;
+      }
+
+      const handler = PaystackPop.setup({
+        key: PAYSTACK_PUBLIC_KEY,
+        email: email,
+        amount: Math.round(currentVerifyFee * 100), // Paystack expects kobo
+        currency: 'NGN',
+        ref: 'FMH-VER-' + Date.now(),
+        metadata: {
+          custom_fields: [
+            { display_name: 'User ID', variable_name: 'user_id', value: user.userId },
+            { display_name: 'Full Name', variable_name: 'full_name', value: user.fullName },
+            { display_name: 'Role', variable_name: 'role', value: user.role }
+          ]
+        },
+        callback: async function(response) {
+          const btn = document.getElementById('btnSubmitVerify');
+          btn.disabled = true;
+          btn.textContent = 'Saving application...';
+
+          try {
+            const res = await FMH.post({
+              action: 'submitVerification',
+              userId: user.userId,
+              fullName: user.fullName,
+              phone: user.phone,
+              listerRole: user.role,
+              idOrCacRef: idOrCacRef,
+              paymentAmount: currentVerifyFee,
+              paymentReference: response.reference,
+              notes: notes
+            });
+
+            if (res && res.status === 'success') {
+              document.getElementById('verificationForm').reset();
+              toggleVerifyForm(false);
+              FMH.showBanner(res.message || 'Verification application submitted! Pending admin confirmation.');
+              renderProfileState();
+            } else {
+              FMH.showBanner((res && res.message) || 'Payment succeeded, but saving failed. Reference: ' + response.reference, true);
+            }
+          } catch (err) {
+            FMH.showBanner('Payment succeeded (Ref: ' + response.reference + '), but network error occurred while saving.', true);
+          } finally {
+            btn.disabled = false;
+            btn.textContent = 'Pay & Submit Verification';
+          }
+        },
+        onClose: function() {
+          FMH.showBanner('Payment cancelled.', true);
+        }
+      });
+
+      handler.openIframe();
+    }
+
     async function refreshVerificationStatus() {
       if (!user || !user.userId) return;
       try {
@@ -187,6 +320,7 @@
           user = { ...user, badgeLabel: latestBadge, verified: freshUser.verified || user.verified };
           FMH.setUser(user);
           document.getElementById('pBadge').textContent = latestBadge;
+          updateVerifyButtonVisibility();
         }
       } catch (e) {}
     }
@@ -206,6 +340,7 @@
       document.getElementById('pName').textContent = user.fullName;
       document.getElementById('pMeta').textContent = `${user.role} • ${user.phone}`;
       document.getElementById('pBadge').textContent = user.badgeLabel || user.verified || 'Standard';
+      updateVerifyButtonVisibility();
       refreshVerificationStatus();
 
       try {
