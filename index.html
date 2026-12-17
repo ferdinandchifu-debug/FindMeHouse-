@@ -256,8 +256,11 @@
         }
         if (item.Amenities) specs.push(item.Amenities.split(',')[0].trim());
 
+        const safeId = FMH.escapeHtml(item.Listing_ID);
         const cardMediaHtml = coverImg
-          ? `<img class="listing-img" src="${FMH.escapeHtml(img)}" alt="${FMH.escapeHtml(item.Title)}" onerror="this.onerror=null;this.src='${FMH_DEFAULT_IMG}'" />`
+          ? `<div id="card-media-${safeId}" data-mode="img" data-img="${FMH.escapeHtml(img)}" data-video="${FMH.escapeHtml(firstVideo || '')}" data-title="${FMH.escapeHtml(item.Title)}">
+               <img class="listing-img" src="${FMH.escapeHtml(img)}" alt="${FMH.escapeHtml(item.Title)}" onerror="this.onerror=null;this.src='${FMH_DEFAULT_IMG}'" />
+             </div>`
           : (firstVideo
               ? `<video class="listing-img" src="${FMH.escapeHtml(firstVideo)}" controls playsinline preload="metadata" style="object-fit:cover;background:#000;"></video>`
               : `<img class="listing-img" src="${FMH_DEFAULT_IMG}" alt="${FMH.escapeHtml(item.Title)}" />`);
@@ -269,7 +272,9 @@
               <div class="badge-row">
                 <span class="badge badge-intent">${FMH.escapeHtml(item.Intent || 'Listing')}</span>
                 <span class="badge badge-neutral">${FMH.escapeHtml(item.Category || '')}</span>
-                ${firstVideo ? `<span class="badge badge-neutral">🎥 Video</span>` : ''}
+                ${(coverImg && firstVideo)
+                  ? `<button type="button" class="badge badge-neutral" style="border:none;cursor:pointer;font-weight:600;" onclick="toggleCardMedia('${safeId}', this)">🎥 Video</button>`
+                  : ''}
                 ${verified ? `<span class="badge badge-verified">✓ ${FMH.escapeHtml(item.Verified_Status)}</span>` : ''}
               </div>
               <h3>${FMH.escapeHtml(item.Title)}</h3>
@@ -328,6 +333,24 @@
       const card = document.getElementById('listingDetailCard');
       card.querySelectorAll('video').forEach(v => v.pause());
       card.style.display = 'none';
+    }
+
+    function toggleCardMedia(listingId, btn) {
+      const box = document.getElementById('card-media-' + listingId);
+      if (!box) return;
+
+      const isShowingImg = box.dataset.mode === 'img';
+      if (isShowingImg && box.dataset.video) {
+        box.innerHTML = `<video class="listing-img" src="${box.dataset.video}" controls playsinline autoplay preload="metadata" style="object-fit:cover;background:#000;"></video>`;
+        box.dataset.mode = 'video';
+        btn.textContent = '🖼️ Photo';
+      } else {
+        const oldVid = box.querySelector('video');
+        if (oldVid) oldVid.pause();
+        box.innerHTML = `<img class="listing-img" src="${box.dataset.img}" alt="${box.dataset.title}" onerror="this.onerror=null;this.src='${FMH_DEFAULT_IMG}'" />`;
+        box.dataset.mode = 'img';
+        btn.textContent = '🎥 Video';
+      }
     }
 
     function startInquiry(listingId) {
