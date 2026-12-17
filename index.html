@@ -143,6 +143,10 @@
     let category = 'All';
     let savedOnly = false;
 
+    function isVideoMedia(url) {
+      return /\/video\/upload\//i.test(url) || /\.(mp4|mov|webm|m4v|ogg)(\?|$)/i.test(url);
+    }
+
     FMH.initHeaderAndNav('explore');
     loadListings();
 
@@ -232,7 +236,10 @@
       }
 
       feed.innerHTML = filtered.map(item => {
-        const img = (item.Image_URLs || '').split(',')[0].trim() || FMH_DEFAULT_IMG;
+        const mediaUrls = (item.Image_URLs || '').split(',').map(u => u.trim()).filter(Boolean);
+        const coverImg = mediaUrls.find(u => !isVideoMedia(u));
+        const firstVideo = mediaUrls.find(u => isVideoMedia(u));
+        const img = coverImg || FMH_DEFAULT_IMG;
         const verified = String(item.Verified_Status || '').toLowerCase().includes('verified');
         const isSaved = savedIds.includes(item.Listing_ID);
 
@@ -249,13 +256,20 @@
         }
         if (item.Amenities) specs.push(item.Amenities.split(',')[0].trim());
 
+        const cardMediaHtml = coverImg
+          ? `<img class="listing-img" src="${FMH.escapeHtml(img)}" alt="${FMH.escapeHtml(item.Title)}" onerror="this.onerror=null;this.src='${FMH_DEFAULT_IMG}'" />`
+          : (firstVideo
+              ? `<video class="listing-img" src="${FMH.escapeHtml(firstVideo)}" controls playsinline preload="metadata" style="object-fit:cover;background:#000;"></video>`
+              : `<img class="listing-img" src="${FMH_DEFAULT_IMG}" alt="${FMH.escapeHtml(item.Title)}" />`);
+
         return `
           <article class="listing-card">
-            <img class="listing-img" src="${FMH.escapeHtml(img)}" alt="${FMH.escapeHtml(item.Title)}" onerror="this.src='${FMH_DEFAULT_IMG}'" />
+            ${cardMediaHtml}
             <div class="listing-body">
               <div class="badge-row">
                 <span class="badge badge-intent">${FMH.escapeHtml(item.Intent || 'Listing')}</span>
                 <span class="badge badge-neutral">${FMH.escapeHtml(item.Category || '')}</span>
+                ${firstVideo ? `<span class="badge badge-neutral">🎥 Video</span>` : ''}
                 ${verified ? `<span class="badge badge-verified">✓ ${FMH.escapeHtml(item.Verified_Status)}</span>` : ''}
               </div>
               <h3>${FMH.escapeHtml(item.Title)}</h3>
@@ -282,13 +296,25 @@
       if (!item) return;
       FMH.post({ action: 'incrementViews', listingId }).catch(() => {});
 
+      const mediaUrls = (item.Image_URLs || '').split(',').map(u => u.trim()).filter(Boolean);
+      const mediaGalleryHtml = mediaUrls.length
+        ? `<div style="display:flex;flex-direction:column;gap:10px;margin:10px 0 12px;">
+            ${mediaUrls.map(url =>
+              isVideoMedia(url)
+                ? `<video src="${FMH.escapeHtml(url)}" controls playsinline preload="metadata" style="width:100%;max-height:280px;border-radius:10px;background:#000;"></video>`
+                : `<img src="${FMH.escapeHtml(url)}" alt="${FMH.escapeHtml(item.Title)}" style="width:100%;max-height:280px;object-fit:cover;border-radius:10px;" onerror="this.style.display='none'" />`
+            ).join('')}
+          </div>`
+        : '';
+
       const card = document.getElementById('listingDetailCard');
       card.style.display = 'block';
       card.innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
           <h3 class="section-title" style="margin:0;">${FMH.escapeHtml(item.Title)}</h3>
-          <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('listingDetailCard').style.display='none'">Close</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="closeDetails()">Close</button>
         </div>
+        ${mediaGalleryHtml}
         <div class="price">${FMH.formatPrice(item.Price)} <span>${FMH.escapeHtml(item.Billing_Cycle || '')}</span></div>
         <p class="muted" style="margin-bottom:8px;">Location: ${FMH.escapeHtml(item.City_Area || '')}, ${FMH.escapeHtml(item.State || '')} (${FMH.escapeHtml(item.Landmark_Address || '')})</p>
         <p style="margin-bottom:10px;">${FMH.escapeHtml(item.Description || 'No additional description provided.')}</p>
@@ -296,6 +322,12 @@
         <button type="button" class="btn btn-primary btn-full" onclick="startInquiry('${FMH.escapeHtml(item.Listing_ID)}')">Message Lister About This Property</button>
       `;
       card.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function closeDetails() {
+      const card = document.getElementById('listingDetailCard');
+      card.querySelectorAll('video').forEach(v => v.pause());
+      card.style.display = 'none';
     }
 
     function startInquiry(listingId) {
