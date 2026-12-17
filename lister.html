@@ -92,7 +92,7 @@
 
         <label for="photoFileInput">House Photos (Up to 5)</label>
         <input type="file" id="photoFileInput" accept="image/*" multiple />
-        <div id="photoPreviewStrip" class="preview-strip"></div>
+        <div id="photoPreviewStrip" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;"></div>
 
         <label for="videoFileInput">Walkthrough Video (Optional, max 20MB)</label>
         <input type="file" id="videoFileInput" accept="video/*" />
@@ -107,7 +107,8 @@
 
     <div class="card">
       <h2 class="section-title">My Submitted Houses</h2>
-      <div id="myListingsContainer"></div>
+      <div id="myListingsContainer"><p class="muted">Sign in to view your submitted houses.</p></div>
+
     </div>
   </main>
 
@@ -119,14 +120,162 @@
     <a href="account.html" class="nav-link" data-tab="profile"><span class="nav-icon">👤</span><span>Profile</span></a>
   </nav>
 
-  <script src="app.js"></script>
-  <script>
+    <script>
+    const CLOUDINARY_CLOUD_NAME = 'cdmgqtjq';
+    const CLOUDINARY_UPLOAD_PRESET = 'tfisxbrm';
+
     FMH.initHeaderAndNav('post');
     const currentUser = FMH.getUser();
     const authNotice = document.getElementById('listerAuthNotice');
     if (authNotice && !currentUser) {
       authNotice.style.display = 'block';
     }
-  </script>
+
+    const photoInput = document.getElementById('photoFileInput');
+    const previewStrip = document.getElementById('photoPreviewStrip');
+    photoInput.addEventListener('change', () => {
+      previewStrip.innerHTML = '';
+      const files = Array.from(photoInput.files).slice(0, 5);
+      files.forEach(file => {
+        const img = document.createElement('img');
+        img.src = URL.createObjectURL(file);
+        img.style.width = '64px';
+        img.style.height = '64px';
+        img.style.objectFit = 'cover';
+        img.style.borderRadius = '8px';
+        previewStrip.appendChild(img);
+      });
+    });
+
+    async function uploadToCloudinary(file, resourceType = 'image') {
+      const formData = new FormData();
+      formData.append('file', file);
+      formData.append('upload_preset', CLOUDINARY_UPLOAD_PRESET);
+
+      const url = `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/${resourceType}/upload`;
+      const res = await fetch(url, { method: 'POST', body: formData });
+      const data = await res.json();
+      if (!res.ok || !data.secure_url) {
+        throw new Error(data.error?.message || `Cloudinary ${resourceType} upload failed.`);
+      }
+      return data.secure_url;
+    }
+
+    function showListerAlert(msg, isError = false) {
+      const el = document.getElementById('listerAlert');
+      if (!el) return;
+      el.textContent = msg;
+      el.className = `banner show ${isError ? 'banner-err' : 'banner-ok'}`;
+      setTimeout(() => { el.className = 'banner'; }, 5000);
+    }
+
+    document.getElementById('listingForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const user = FMH.getUser();
+      if (!user) {
+        showListerAlert('Please sign in on the Profile tab before posting a listing.', true);
+        return;
+      }
+
+      const btn = document.getElementById('submitListingBtn');
+      const statusEl = document.getElementById('mediaUploadStatus');
+      btn.disabled = true;
+      btn.textContent = 'Submitting...';
+
+      try {
+        const uploadedUrls = [];
+        const photoFiles = Array.from(photoInput.files).slice(0, 5);
+
+        for (let i = 0; i < photoFiles.length; i++) {
+          statusEl.textContent = `Uploading photo ${i + 1} of ${photoFiles.length}...`;
+          const url = await uploadToCloudinary(photoFiles[i], 'image');
+          uploadedUrls.push(url);
+        }
+
+        const videoFile = document.getElementById('videoFileInput').files[0];
+        if (videoFile) {
+          if (videoFile.size > 20 * 1024 * 1024) {
+            throw new Error('Walkthrough video must be 20MB or less.');
+          }
+          statusEl.textContent = 'Uploading walkthrough video...';
+          const videoUrl = await uploadToCloudinary(videoFile, 'video');
+          uploadedUrls.push(videoUrl);
+        }
+
+        statusEl.textContent = 'Saving listing for review...';
+
+        const payload = {
+          action: 'postListing',
+          listerId: user.userId,
+          listedByName: user.fullName || '',
+          listerRole: user.role || '',
+          listerPhone: user.phone || '',
+          title: document.getElementById('propTitle').value.trim(),
+          category: document.getElementById('propType').value,
+          intent: document.getElementById('propPurpose').value,
+          price: document.getElementById('propPrice').value,
+          cityArea: document.getElementById('propLocation').value.trim(),
+          amenities: document.getElementById('propAmenities').value.trim(),
+          description: document.getElementById('propDesc').value.trim(),
+          imageUrls: uploadedUrls.join(',')
+        };
+
+        const res = await FMH.post(payload);
+        if (res.status === 'success') {
+          showListerAlert('Listing submitted for review successfully!');
+          document.getElementById('listingForm').reset();
+          previewStrip.innerHTML = '';
+          statusEl.textContent = '';
+          loadMyListings();
+        } else {
+          throw new Error(res.message || 'Could not save listing.');
+        }
+      } catch (err) {
+        statusEl.textContent = '';
+        showListerAlert(err.message || 'Submission failed. Please try again.', true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Submit Listing for Review →';
+      }
+    });
+
+    async function loadMyListings() {
+      const container = document.getElementById('myListingsContainer');
+      const user = FMH.getUser();
+      if (!user) return;
+
+      try {
+        const res = await FMH.get({ action: 'getMyListings', listerId: user.userId });
+        if (res.status !== 'success') return;
+
+        const list = res.listings || [];
+        const approved = list.filter(item => String(item.Status || '').toLowerCase() === 'active').length;
+        const pending = list.filter(item => String(item.Status || '').toLowerCase().includes('pending')).length;
+
+        document.getElementById('statTotal').textContent = list.length;
+        document.getElementById('statApproved').textContent = approved;
+        document.getElementById('statPending').textContent = pending;
+
+        if (!list.length) {
+          container.innerHTML = '<p class="muted">You have not submitted any houses yet.</p>';
+          return;
+        }
+
+        container.innerHTML = list.map(item => `
+          <div class="thread-item" style="cursor:default;">
+            <strong>${FMH.escapeHtml(item.Title)}</strong>
+            <p class="muted" style="margin-top:3px;">
+              ${FMH.formatPrice(item.Price)} • ${FMH.escapeHtml(item.City_Area || '')} • ${FMH.escapeHtml(item.Status || 'Pending Review')}
+            </p>
+          </div>
+        `).join('');
+      } catch (e) {
+        container.innerHTML = '<p class="muted">Unable to load your submitted houses right now.</p>';
+      }
+    }
+
+    loadMyListings();
+    </script>
 </body>
 </html>
