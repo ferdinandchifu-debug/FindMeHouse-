@@ -177,7 +177,21 @@
       FMH.showBanner('Logged out.');
     }
 
-        async function renderProfileState() {
+    async function refreshVerificationStatus() {
+      if (!user || !user.userId) return;
+      try {
+        const res = await FMH.get({ action: 'getUserProfile', userId: user.userId });
+        const freshUser = res && res.user ? res.user : res;
+        const latestBadge = freshUser && (freshUser.badgeLabel || freshUser.Badge_Label);
+        if (res && res.status === 'success' && latestBadge) {
+          user = { ...user, badgeLabel: latestBadge, verified: freshUser.verified || user.verified };
+          FMH.setUser(user);
+          document.getElementById('pBadge').textContent = latestBadge;
+        }
+      } catch (e) {}
+    }
+
+    async function renderProfileState() {
       const card = document.getElementById('profileCard');
       const authCard = document.getElementById('authCard');
       if (!user) {
@@ -192,6 +206,7 @@
       document.getElementById('pName').textContent = user.fullName;
       document.getElementById('pMeta').textContent = `${user.role} • ${user.phone}`;
       document.getElementById('pBadge').textContent = user.badgeLabel || user.verified || 'Standard';
+      refreshVerificationStatus();
 
       try {
         const [act, saved, notif] = await Promise.all([
