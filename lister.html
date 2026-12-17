@@ -299,6 +299,10 @@ let myListingsCache = [];
         container.innerHTML = '<p class="muted">Unable to load your submitted houses right now.</p>';
       }
     }
+      function isVideoMedia(url) {
+  return /\/video\/upload\//i.test(url) || /\.(mp4|mov|webm|m4v|ogg)(\?|$)/i.test(url);
+}
+
           function startEditListing(idx) {
       const item = myListingsCache[idx];
       if (!item) return;
@@ -316,17 +320,29 @@ let myListingsCache = [];
 
       // Show current photos in the preview strip
       previewStrip.innerHTML = '';
-      if (existingImageUrls) {
-        existingImageUrls.split(',').filter(Boolean).forEach(url => {
-          const img = document.createElement('img');
-          img.src = url.trim();
-          img.style.width = '64px';
-          img.style.height = '64px';
-          img.style.objectFit = 'cover';
-          img.style.borderRadius = '8px';
-          previewStrip.appendChild(img);
-        });
-      }
+if (existingImageUrls) {
+  existingImageUrls.split(',').map(u => u.trim()).filter(Boolean).forEach(url => {
+    if (isVideoMedia(url)) {
+      const video = document.createElement('video');
+      video.src = url;
+      video.controls = true;
+      video.style.width = '110px';
+      video.style.height = '64px';
+      video.style.objectFit = 'cover';
+      video.style.borderRadius = '8px';
+      previewStrip.appendChild(video);
+    } else {
+      const img = document.createElement('img');
+      img.src = url;
+      img.style.width = '64px';
+      img.style.height = '64px';
+      img.style.objectFit = 'cover';
+      img.style.borderRadius = '8px';
+      previewStrip.appendChild(img);
+    }
+  });
+}
+
 
       document.getElementById('submitListingBtn').textContent = 'Save Changes →';
       window.scrollTo({ top: 0, behavior: 'smooth' });
