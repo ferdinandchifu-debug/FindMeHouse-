@@ -124,6 +124,10 @@
     <script>
     const CLOUDINARY_CLOUD_NAME = 'cdmgqtjq';
     const CLOUDINARY_UPLOAD_PRESET = 'tfisxbrm';
+      let editingListingId = null;
+let existingImageUrls = '';
+let myListingsCache = [];
+      
 
     FMH.initHeaderAndNav('post');
     const currentUser = FMH.getUser();
@@ -206,8 +210,14 @@
 
         statusEl.textContent = 'Saving listing for review...';
 
+                // Keep existing photos if the landlord didn't pick new ones
+        const finalImageUrls = uploadedUrls.length > 0
+          ? uploadedUrls.join(',')
+          : existingImageUrls;
+
         const payload = {
-          action: 'postListing',
+          action: editingListingId ? 'updateListing' : 'postListing',
+          listingId: editingListingId || undefined,
           listerId: user.userId,
           listedByName: user.fullName || '',
           listerRole: user.role || '',
@@ -219,18 +229,25 @@
           cityArea: document.getElementById('propLocation').value.trim(),
           amenities: document.getElementById('propAmenities').value.trim(),
           description: document.getElementById('propDesc').value.trim(),
-          imageUrls: uploadedUrls.join(',')
+          imageUrls: finalImageUrls
         };
 
         const res = await FMH.post(payload);
         if (res.status === 'success') {
-          showListerAlert('Listing submitted for review successfully!');
+          showListerAlert(editingListingId ? 'Listing updated successfully!' : 'Listing submitted for review successfully!');
+          editingListingId = null;
+          existingImageUrls = '';
           document.getElementById('listingForm').reset();
           previewStrip.innerHTML = '';
           statusEl.textContent = '';
+          btn.textContent = 'Submit Listing for Review →';
           loadMyListings();
         } else {
           throw new Error(res.message || 'Could not save listing.');
+        }
+
+
+      
         }
       } catch (err) {
         statusEl.textContent = '';
@@ -263,18 +280,58 @@
           return;
         }
 
-        container.innerHTML = list.map(item => `
-          <div class="thread-item" style="cursor:default;">
-            <strong>${FMH.escapeHtml(item.Title)}</strong>
-            <p class="muted" style="margin-top:3px;">
-              ${FMH.formatPrice(item.Price)} • ${FMH.escapeHtml(item.City_Area || '')} • ${FMH.escapeHtml(item.Status || 'Pending Review')}
-            </p>
+                myListingsCache = list;
+
+        container.innerHTML = list.map((item, idx) => `
+          <div class="thread-item" style="cursor:default;display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <div>
+              <strong>${FMH.escapeHtml(item.Title)}</strong>
+              <p class="muted" style="margin-top:3px;">
+                ${FMH.formatPrice(item.Price)} • ${FMH.escapeHtml(item.City_Area || '')} • ${FMH.escapeHtml(item.Status || 'Pending Review')}
+              </p>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" onclick="startEditListing(${idx})">Edit</button>
           </div>
         `).join('');
+ 
+  
       } catch (e) {
         container.innerHTML = '<p class="muted">Unable to load your submitted houses right now.</p>';
       }
     }
+          function startEditListing(idx) {
+      const item = myListingsCache[idx];
+      if (!item) return;
+
+      editingListingId = item.Listing_ID;
+      existingImageUrls = item.Image_URLs || '';
+
+      document.getElementById('propTitle').value = item.Title || '';
+      document.getElementById('propType').value = item.Category || 'House';
+      document.getElementById('propPurpose').value = item.Intent || 'For Rent';
+      document.getElementById('propPrice').value = item.Price || '';
+      document.getElementById('propLocation').value = item.City_Area || '';
+      document.getElementById('propAmenities').value = item.Amenities || '';
+      document.getElementById('propDesc').value = item.Description || '';
+
+      // Show current photos in the preview strip
+      previewStrip.innerHTML = '';
+      if (existingImageUrls) {
+        existingImageUrls.split(',').filter(Boolean).forEach(url => {
+          const img = document.createElement('img');
+          img.src = url.trim();
+          img.style.width = '64px';
+          img.style.height = '64px';
+          img.style.objectFit = 'cover';
+          img.style.borderRadius = '8px';
+          previewStrip.appendChild(img);
+        });
+      }
+
+      document.getElementById('submitListingBtn').textContent = 'Save Changes →';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
 
     loadMyListings();
     </script>
