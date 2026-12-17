@@ -238,7 +238,7 @@
       }
     }
 
-    function payAndSubmitVerification(e) {
+        function payAndSubmitVerification(e) {
       e.preventDefault();
       if (!user) return;
 
@@ -259,7 +259,7 @@
       const handler = PaystackPop.setup({
         key: PAYSTACK_PUBLIC_KEY,
         email: email,
-        amount: Math.round(currentVerifyFee * 100), // Paystack expects kobo
+        amount: Math.round(currentVerifyFee * 100),
         currency: 'NGN',
         ref: 'FMH-VER-' + Date.now(),
         metadata: {
@@ -269,38 +269,8 @@
             { display_name: 'Role', variable_name: 'role', value: user.role }
           ]
         },
-        callback: async function(response) {
-          const btn = document.getElementById('btnSubmitVerify');
-          btn.disabled = true;
-          btn.textContent = 'Saving application...';
-
-          try {
-            const res = await FMH.post({
-              action: 'submitVerification',
-              userId: user.userId,
-              fullName: user.fullName,
-              phone: user.phone,
-              listerRole: user.role,
-              idOrCacRef: idOrCacRef,
-              paymentAmount: currentVerifyFee,
-              paymentReference: response.reference,
-              notes: notes
-            });
-
-            if (res && res.status === 'success') {
-              document.getElementById('verificationForm').reset();
-              toggleVerifyForm(false);
-              FMH.showBanner(res.message || 'Verification application submitted! Pending admin confirmation.');
-              renderProfileState();
-            } else {
-              FMH.showBanner((res && res.message) || 'Payment succeeded, but saving failed. Reference: ' + response.reference, true);
-            }
-          } catch (err) {
-            FMH.showBanner('Payment succeeded (Ref: ' + response.reference + '), but network error occurred while saving.', true);
-          } finally {
-            btn.disabled = false;
-            btn.textContent = 'Pay & Submit Verification';
-          }
+        callback: function(response) {
+          saveVerificationAfterPayment(response.reference, idOrCacRef, notes);
         },
         onClose: function() {
           FMH.showBanner('Payment cancelled.', true);
@@ -308,6 +278,40 @@
       });
 
       handler.openIframe();
+    }
+
+    async function saveVerificationAfterPayment(paymentReference, idOrCacRef, notes) {
+      const btn = document.getElementById('btnSubmitVerify');
+      btn.disabled = true;
+      btn.textContent = 'Saving application...';
+
+      try {
+        const res = await FMH.post({
+          action: 'submitVerification',
+          userId: user.userId,
+          fullName: user.fullName,
+          phone: user.phone,
+          listerRole: user.role,
+          idOrCacRef: idOrCacRef,
+          paymentAmount: currentVerifyFee,
+          paymentReference: paymentReference,
+          notes: notes
+        });
+
+        if (res && res.status === 'success') {
+          document.getElementById('verificationForm').reset();
+          toggleVerifyForm(false);
+          FMH.showBanner(res.message || 'Verification application submitted! Pending admin confirmation.');
+          renderProfileState();
+        } else {
+          FMH.showBanner((res && res.message) || 'Payment succeeded, but saving failed. Reference: ' + paymentReference, true);
+        }
+      } catch (err) {
+        FMH.showBanner('Payment succeeded (Ref: ' + paymentReference + '), but network error occurred while saving.', true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Pay & Submit Verification';
+      }
     }
 
     async function refreshVerificationStatus() {
