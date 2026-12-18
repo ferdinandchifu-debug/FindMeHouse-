@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>FindMeHouse — Homes, Lands &amp; Real Estate</title>
   <script>
     if (localStorage.getItem('fmh_theme') === 'dark') {
@@ -12,50 +12,53 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-    <header class="topbar compact-topbar">
-  <div class="topbar-inner">
-    <a class="brand" href="index.html">
-      <div class="brand-mark">🏠</div>
-      <div class="brand-title">FindMe<span>House</span></div>
-    </a>
-
-    <div class="top-actions">
-      <button
-        type="button"
-        class="mode-pill-switch mode-pill-mini"
-        data-theme-toggle
-        aria-label="Toggle dark mode"
-        title="Toggle dark mode"
-      >
-        <span class="mode-pill-thumb" data-theme-icon>☀️</span>
-      </button>
-
-      <a class="icon-btn icon-circle" href="messages.html" aria-label="Notifications" title="Notifications">
-        🔔<span class="badge-dot" id="notifDot"></span>
+  <header class="topbar compact-topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">
+        <div class="brand-mark">🏠</div>
+        <div class="brand-title">FindMe<span>House</span></div>
       </a>
 
-      <a class="icon-btn header-auth-pill" id="headerAuthBtn" href="account.html">Account</a>
+      <div class="top-actions">
+        <button
+          type="button"
+          id="themeSwitch"
+          class="mode-pill-switch mode-pill-mini"
+          role="switch"
+          aria-checked="false"
+          aria-label="Toggle dark mode"
+          title="Toggle dark mode"
+          onclick="FMH.toggleTheme()"
+        >
+          <span id="themeSwitchIcon" class="mode-pill-thumb">☀️</span>
+        </button>
+
+        <a class="icon-btn icon-circle" href="messages.html" aria-label="Notifications" title="Notifications">
+          🔔<span class="badge-dot" id="notifDot"></span>
+        </a>
+
+        <a class="icon-btn header-auth-pill" id="headerAuthBtn" href="account.html">Account</a>
+      </div>
     </div>
-  </div>
 
-  <div class="hero-copy">
-    <h1 class="hero-headline">Find your next <span>Home, Land or Shop</span></h1>
-    <p class="hero-kicker">Direct connections to verified owners &amp; agents</p>
-  </div>
-
-  <div class="hero-search-wrap">
-    <div class="hero-search-pill">
-      <span class="search-icon">🔍</span>
-      <input
-        id="searchInput"
-        type="search"
-        placeholder="Search Awada, Onitsha, Lagos, Abuja..."
-        autocomplete="off"
-      />
+    <div class="hero-copy">
+      <h1 class="hero-headline">Find your next <span>Home, Land or Shop</span></h1>
+      <p class="hero-kicker">Direct connections to verified owners &amp; agents</p>
     </div>
-  </div>
-</header>
 
+    <div class="hero-search-wrap">
+      <div class="hero-search-pill">
+        <span class="search-icon">🔍</span>
+        <input
+          id="searchInput"
+          type="search"
+          placeholder="Search Awada, Onitsha, Lagos, Abuja..."
+          autocomplete="off"
+          oninput="renderListings()"
+        />
+      </div>
+    </div>
+  </header>
 
   <main class="container">
     <div id="globalBanner" class="banner"></div>
@@ -165,7 +168,8 @@
       document.querySelectorAll('#categoryPills .pill').forEach(p => p.classList.toggle('active', p.dataset.cat === cat));
       renderListings();
     }
-        function resetQuickFilters() {
+
+    function resetQuickFilters() {
       category = 'All';
       intent = 'All';
       savedOnly = false;
@@ -180,7 +184,6 @@
       renderListings();
     }
 
-
     function toggleSavedFilter() {
       savedOnly = !savedOnly;
       renderListings();
@@ -189,7 +192,8 @@
 
     function renderListings() {
       const savedIds = FMH.getSavedIds();
-      const loc = (document.getElementById('searchLocation').value || '').trim().toLowerCase();
+      const locEl = document.getElementById('searchInput') || document.getElementById('searchLocation');
+      const loc = (locEl ? locEl.value : '').trim().toLowerCase();
       const kw = (document.getElementById('searchKeyword').value || '').trim().toLowerCase();
       const maxBudget = Number(document.getElementById('maxBudgetFilter').value || 0);
       const verifiedOnly = document.getElementById('verifiedOnlyFilter').checked;
@@ -256,7 +260,7 @@
         }
         if (item.Amenities) specs.push(item.Amenities.split(',')[0].trim());
 
-                const safeId = FMH.escapeHtml(item.Listing_ID);
+        const safeId = FMH.escapeHtml(item.Listing_ID);
         const locLabel = [item.City_Area, item.State].filter(Boolean).join(', ');
         const mediaInner = coverImg
           ? `<img class="listing-img" src="${FMH.escapeHtml(img)}" alt="${FMH.escapeHtml(item.Title)}" onerror="this.onerror=null;this.src='${FMH_DEFAULT_IMG}'" />`
@@ -291,7 +295,6 @@
             </div>
           </article>
         `;
-
       }).join('');
     }
 
@@ -370,7 +373,8 @@
       if (idx === -1) ids.push(listingId);
       else ids.splice(idx, 1);
       FMH.setSavedIds(ids);
-      document.getElementById('savedCountBadge').textContent = ids.length;
+      const savedBadge = document.getElementById('savedCountBadge');
+      if (savedBadge) savedBadge.textContent = ids.length;
       renderListings();
 
       const user = FMH.getUser();
