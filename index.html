@@ -4,6 +4,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>FindMeHouse — Homes, Lands &amp; Real Estate</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FindMeHouse — Homes, Lands &amp; Real Estate</title>
+  <script>
+    if (localStorage.getItem('fmh_theme') === 'dark') {
+      document.documentElement.setAttribute('data-theme', 'dark');
+    }
+  </script>
+  <link rel="stylesheet" href="styles.css" />
+
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -17,6 +26,21 @@
         </div>
       </a>
       <div class="top-actions">
+              <div class="top-actions">
+        <button
+          type="button"
+          class="mode-pill-switch mode-pill-corner"
+          id="themeSwitch"
+          role="switch"
+          aria-checked="false"
+          aria-label="Toggle dark mode"
+          onclick="FMH.toggleTheme()"
+        >
+          <span class="mode-pill-thumb" id="themeSwitchIcon" aria-hidden="true">☀️</span>
+          <span id="themeSwitchLabel">Light Mode</span>
+        </button>
+        <a href="account.html#notifications" class="icon-btn" title="Notifications">
+
         <a href="account.html#notifications" class="icon-btn" title="Notifications">
           🔔 <span class="badge-dot" id="notifDot"></span>
         </a>
