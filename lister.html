@@ -4,24 +4,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>List a House — FindMeHouse</title>
-  <script>
-    if (localStorage.getItem('fmh_theme') === 'dark') {
-      document.documentElement.setAttribute('data-theme', 'dark');
-    }
-  </script>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-inner">
       <a href="index.html" class="brand">
-        <div>
-          <div class="brand-title">Find<span>Me</span>House</div>
-          <div class="brand-sub">Lister portal &amp; property submissions</div>
-        </div>
+        <div class="brand-title">Find<span>Me</span>House</div>
+        <div class="brand-sub">Lister portal &amp; property submissions</div>
       </a>
       <div class="top-actions">
-        <button type="button" class="icon-btn" id="themeToggleBtn" onclick="toggleTheme()">🌙 Dark</button>
         <a href="account.html#notifications" class="icon-btn">🔔 <span class="badge-dot" id="notifDot"></span></a>
         <a href="index.html" class="icon-btn">🔖 <span id="savedCountBadge">0</span></a>
       </div>
@@ -30,7 +22,7 @@
 
   <section class="hero-banner">
     <div class="hero-inner">
-      <h1 class="hero-title">List <span>Property</span></h1>
+      <h1 class="hero-title">Find your next <span>House</span></h1>
       <p class="hero-sub">Upload photos or a short walkthrough video and submit your house for review.</p>
       <div class="hero-accent"></div>
     </div>
@@ -46,13 +38,8 @@
     <div id="listerAlert" class="banner"></div>
 
     <div class="card">
-      <div class="form-toolbar">
-        <div>
-          <h2 class="section-title" style="margin:0;">List a House or Property</h2>
-          <p class="muted">Post houses, flats, shops, warehouses &amp; land.</p>
-        </div>
-        <button type="button" class="btn btn-outline btn-sm" onclick="resetListingForm()">Reset</button>
-      </div>
+      <h2 class="section-title">List a House or Property</h2>
+      <p class="muted">Post houses, flats, shops, warehouses &amp; land.</p>
 
       <div class="stats-grid" style="margin-bottom:16px;">
         <div class="stat-box">
@@ -73,16 +60,6 @@
         <label for="propTitle">Listing Title *</label>
         <input type="text" id="propTitle" placeholder="e.g. Spacious 3 Bedroom House in Awada" required />
 
-        <label>Purpose</label>
-        <div class="segmented segmented-2" id="purposeSeg">
-          <button type="button" class="seg-btn active" data-purpose="For Rent" onclick="setPurpose('For Rent')">For Rent</button>
-          <button type="button" class="seg-btn" data-purpose="For Sale" onclick="setPurpose('For Sale')">For Sale</button>
-        </div>
-        <select id="propPurpose" style="display:none;">
-          <option value="For Rent" selected>For Rent</option>
-          <option value="For Sale">For Sale</option>
-        </select>
-
         <label for="propType">Property Type</label>
         <select id="propType">
           <option value="House">House</option>
@@ -95,24 +72,17 @@
           <option value="Land / Plot">Land / Plot</option>
         </select>
 
-        <div class="grid-2">
-          <div>
-            <label for="propPrice">Price (₦) *</label>
-            <input type="number" id="propPrice" placeholder="e.g. 650000" min="0" required />
-          </div>
-          <div>
-            <label for="propLocation">Location / Area *</label>
-            <input type="text" id="propLocation" placeholder="e.g. Awada, Obosi" required />
-          </div>
-        </div>
+        <label for="propPurpose">Purpose</label>
+        <select id="propPurpose">
+          <option value="For Rent">For Rent</option>
+          <option value="For Sale">For Sale</option>
+        </select>
 
-        <label>Quick Features (Synced to Features / Landmarks)</label>
-        <div class="chip-grid" id="amenityChips">
-          <label class="chip-pill"><input type="checkbox" value="24/7 Solar Backup" onchange="syncAmenitiesFromChips()" /> 24/7 Solar Backup</label>
-          <label class="chip-pill"><input type="checkbox" value="Running Water" onchange="syncAmenitiesFromChips()" /> Running Water</label>
-          <label class="chip-pill"><input type="checkbox" value="Fenced & Gated" onchange="syncAmenitiesFromChips()" /> Fenced &amp; Gated</label>
-          <label class="chip-pill"><input type="checkbox" value="Main Street Visibility" onchange="syncAmenitiesFromChips()" /> Main Street Visibility</label>
-        </div>
+        <label for="propPrice">Price (₦) *</label>
+        <input type="number" id="propPrice" placeholder="e.g. 650000" min="0" required />
+
+        <label for="propLocation">Location / Area *</label>
+        <input type="text" id="propLocation" placeholder="e.g. Awada, Obosi" required />
 
         <label for="propAmenities">Features / Landmarks</label>
         <input type="text" id="propAmenities" placeholder="e.g. Fenced compound, borehole, tarred road" />
@@ -138,6 +108,7 @@
     <div class="card">
       <h2 class="section-title">My Submitted Houses</h2>
       <div id="myListingsContainer"><p class="muted">Sign in to view your submitted houses.</p></div>
+
     </div>
   </main>
 
@@ -148,68 +119,16 @@
     <a href="messages.html" class="nav-link" data-tab="messages"><span class="nav-icon">💬</span><span>Messages</span></a>
     <a href="account.html" class="nav-link" data-tab="profile"><span class="nav-icon">👤</span><span>Profile</span></a>
   </nav>
-
   <script src="app.js"></script>
-  <script>
+  
+    <script>
     const CLOUDINARY_CLOUD_NAME = 'cdmgqtjq';
     const CLOUDINARY_UPLOAD_PRESET = 'tfisxbrm';
-    let editingListingId = null;
-    let existingImageUrls = '';
-    let myListingsCache = [];
+      let editingListingId = null;
+let existingImageUrls = '';
+let myListingsCache = [];
+      
 
-    function syncThemeButton() {
-      const btn = document.getElementById('themeToggleBtn');
-      if (!btn) return;
-      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-      btn.textContent = isDark ? '☀️ Light' : '🌙 Dark';
-    }
-
-    function toggleTheme() {
-      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-      if (isDark) {
-        document.documentElement.removeAttribute('data-theme');
-        localStorage.setItem('fmh_theme', 'light');
-      } else {
-        document.documentElement.setAttribute('data-theme', 'dark');
-        localStorage.setItem('fmh_theme', 'dark');
-      }
-      syncThemeButton();
-    }
-
-    function setPurpose(val) {
-      document.getElementById('propPurpose').value = val;
-      document.querySelectorAll('#purposeSeg .seg-btn').forEach(b => {
-        b.classList.toggle('active', b.dataset.purpose === val);
-      });
-    }
-
-    function syncAmenitiesFromChips() {
-      const input = document.getElementById('propAmenities');
-      const chips = Array.from(document.querySelectorAll('#amenityChips input[type="checkbox"]'));
-      const current = input.value.split(',').map(s => s.trim()).filter(Boolean);
-      const chipVals = chips.map(c => c.value);
-      const manual = current.filter(v => !chipVals.includes(v));
-      const selected = chips.filter(c => c.checked).map(c => c.value);
-
-      chips.forEach(c => c.parentElement.classList.toggle('active', c.checked));
-      input.value = [...selected, ...manual].join(', ');
-    }
-
-    function resetListingForm() {
-      editingListingId = null;
-      existingImageUrls = '';
-      document.getElementById('listingForm').reset();
-      setPurpose('For Rent');
-      document.querySelectorAll('#amenityChips input[type="checkbox"]').forEach(c => {
-        c.checked = false;
-        c.parentElement.classList.remove('active');
-      });
-      previewStrip.innerHTML = '';
-      document.getElementById('mediaUploadStatus').textContent = '';
-      document.getElementById('submitListingBtn').textContent = 'Submit Listing for Review →';
-    }
-
-    syncThemeButton();
     FMH.initHeaderAndNav('post');
     const currentUser = FMH.getUser();
     const authNotice = document.getElementById('listerAuthNotice');
@@ -225,8 +144,8 @@
       files.forEach(file => {
         const img = document.createElement('img');
         img.src = URL.createObjectURL(file);
-        img.style.width = '68px';
-        img.style.height = '68px';
+        img.style.width = '64px';
+        img.style.height = '64px';
         img.style.objectFit = 'cover';
         img.style.borderRadius = '8px';
         previewStrip.appendChild(img);
@@ -266,7 +185,6 @@
 
       const btn = document.getElementById('submitListingBtn');
       const statusEl = document.getElementById('mediaUploadStatus');
-      const wasEditing = Boolean(editingListingId);
       btn.disabled = true;
       btn.textContent = 'Submitting...';
 
@@ -292,12 +210,13 @@
 
         statusEl.textContent = 'Saving listing for review...';
 
+                // Keep existing photos if the landlord didn't pick new ones
         const finalImageUrls = uploadedUrls.length > 0
           ? uploadedUrls.join(',')
           : existingImageUrls;
 
         const payload = {
-          action: wasEditing ? 'updateListing' : 'postListing',
+          action: editingListingId ? 'updateListing' : 'postListing',
           listingId: editingListingId || undefined,
           listerId: user.userId,
           listedByName: user.fullName || '',
@@ -315,18 +234,27 @@
 
         const res = await FMH.post(payload);
         if (res.status === 'success') {
-          showListerAlert(wasEditing ? 'Listing updated successfully!' : 'Listing submitted for review successfully!');
-          resetListingForm();
+          showListerAlert(editingListingId ? 'Listing updated successfully!' : 'Listing submitted for review successfully!');
+          editingListingId = null;
+          existingImageUrls = '';
+          document.getElementById('listingForm').reset();
+          previewStrip.innerHTML = '';
+          statusEl.textContent = '';
+          btn.textContent = 'Submit Listing for Review →';
           loadMyListings();
         } else {
           throw new Error(res.message || 'Could not save listing.');
         }
+
+
+      
+        
       } catch (err) {
         statusEl.textContent = '';
         showListerAlert(err.message || 'Submission failed. Please try again.', true);
       } finally {
         btn.disabled = false;
-        btn.textContent = editingListingId ? 'Save Changes →' : 'Submit Listing for Review →';
+        btn.textContent = 'Submit Listing for Review →';
       }
     });
 
@@ -347,15 +275,15 @@
         document.getElementById('statApproved').textContent = approved;
         document.getElementById('statPending').textContent = pending;
 
-        myListingsCache = list;
-
         if (!list.length) {
           container.innerHTML = '<p class="muted">You have not submitted any houses yet.</p>';
           return;
         }
 
+                myListingsCache = list;
+
         container.innerHTML = list.map((item, idx) => `
-          <div class="thread-item" style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <div class="thread-item" style="cursor:default;display:flex;justify-content:space-between;align-items:center;gap:8px;">
             <div>
               <strong>${FMH.escapeHtml(item.Title)}</strong>
               <p class="muted" style="margin-top:3px;">
@@ -365,16 +293,17 @@
             <button type="button" class="btn btn-outline btn-sm" onclick="startEditListing(${idx})">Edit</button>
           </div>
         `).join('');
+ 
+  
       } catch (e) {
         container.innerHTML = '<p class="muted">Unable to load your submitted houses right now.</p>';
       }
     }
+      function isVideoMedia(url) {
+  return /\/video\/upload\//i.test(url) || /\.(mp4|mov|webm|m4v|ogg)(\?|$)/i.test(url);
+}
 
-    function isVideoMedia(url) {
-      return /\/video\/upload\//i.test(url) || /\.(mp4|mov|webm|m4v|ogg)(\?|$)/i.test(url);
-    }
-
-    function startEditListing(idx) {
+          function startEditListing(idx) {
       const item = myListingsCache[idx];
       if (!item) return;
 
@@ -383,47 +312,44 @@
 
       document.getElementById('propTitle').value = item.Title || '';
       document.getElementById('propType').value = item.Category || 'House';
-      setPurpose(item.Intent || 'For Rent');
+      document.getElementById('propPurpose').value = item.Intent || 'For Rent';
       document.getElementById('propPrice').value = item.Price || '';
       document.getElementById('propLocation').value = item.City_Area || '';
       document.getElementById('propAmenities').value = item.Amenities || '';
       document.getElementById('propDesc').value = item.Description || '';
 
-      const currentAmenities = (item.Amenities || '').toLowerCase();
-      document.querySelectorAll('#amenityChips input[type="checkbox"]').forEach(c => {
-        c.checked = currentAmenities.includes(c.value.toLowerCase());
-        c.parentElement.classList.toggle('active', c.checked);
-      });
-
+      // Show current photos in the preview strip
       previewStrip.innerHTML = '';
-      if (existingImageUrls) {
-        existingImageUrls.split(',').map(u => u.trim()).filter(Boolean).forEach(url => {
-          if (isVideoMedia(url)) {
-            const video = document.createElement('video');
-            video.src = url;
-            video.controls = true;
-            video.style.width = '110px';
-            video.style.height = '68px';
-            video.style.objectFit = 'cover';
-            video.style.borderRadius = '8px';
-            previewStrip.appendChild(video);
-          } else {
-            const img = document.createElement('img');
-            img.src = url;
-            img.style.width = '68px';
-            img.style.height = '68px';
-            img.style.objectFit = 'cover';
-            img.style.borderRadius = '8px';
-            previewStrip.appendChild(img);
-          }
-        });
-      }
+if (existingImageUrls) {
+  existingImageUrls.split(',').map(u => u.trim()).filter(Boolean).forEach(url => {
+    if (isVideoMedia(url)) {
+      const video = document.createElement('video');
+      video.src = url;
+      video.controls = true;
+      video.style.width = '110px';
+      video.style.height = '64px';
+      video.style.objectFit = 'cover';
+      video.style.borderRadius = '8px';
+      previewStrip.appendChild(video);
+    } else {
+      const img = document.createElement('img');
+      img.src = url;
+      img.style.width = '64px';
+      img.style.height = '64px';
+      img.style.objectFit = 'cover';
+      img.style.borderRadius = '8px';
+      previewStrip.appendChild(img);
+    }
+  });
+}
+
 
       document.getElementById('submitListingBtn').textContent = 'Save Changes →';
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
+
     loadMyListings();
-  </script>
+    </script>
 </body>
 </html>
