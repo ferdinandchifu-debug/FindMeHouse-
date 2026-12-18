@@ -4,11 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>FindMeHouse — Homes, Lands &amp; Real Estate</title>
-  <script>
-    if (localStorage.getItem('fmh_theme') === 'dark') {
-      document.documentElement.setAttribute('data-theme', 'dark');
-    }
-  </script>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -22,11 +17,10 @@
         </div>
       </a>
       <div class="top-actions">
-        <button type="button" class="icon-btn" id="themeToggleBtn" onclick="toggleTheme()">🌙 Dark</button>
         <a href="account.html#notifications" class="icon-btn" title="Notifications">
           🔔 <span class="badge-dot" id="notifDot"></span>
         </a>
-        <button type="button" class="icon-btn" id="savedFilterBtn" onclick="toggleSavedFilter()" title="Saved Listings">
+        <button type="button" class="icon-btn" onclick="toggleSavedFilter()" title="Saved Listings">
           🔖 <span id="savedCountBadge">0</span>
         </button>
         <a href="account.html" class="icon-btn" id="headerAuthBtn">Account</a>
@@ -36,20 +30,16 @@
 
   <section class="hero-banner">
     <div class="hero-inner">
-      <h1 class="hero-title">Find your next <span>Home, Land or Shop</span></h1>
-      <p class="hero-sub">Direct connections to homes, lands, flats, and commercial spaces.</p>
+      <h1 class="hero-title">Find your next <span>House</span></h1>
+      <p class="hero-sub">Browse available flats, self-con, apartments, homes, lands, and shops or open the lister portal to post and manage properties.</p>
       <div class="hero-accent"></div>
-      <div class="hero-search-wrap">
-        <input type="text" id="quickSearchInput" placeholder="Search area, title, or feature..." oninput="syncQuickSearch()" />
-        <button type="button" class="btn btn-teal btn-sm" onclick="focusExplore()">Search</button>
-      </div>
     </div>
   </section>
 
   <main class="container">
     <div id="globalBanner" class="banner"></div>
 
-    <!-- Gateway Block -->
+    <!-- Gateway Block (Browse First) -->
     <section class="card" id="gatewayCard">
       <h2 class="section-title">Get Started</h2>
       <p class="muted">Browse available flats, self-con, apartments, homes, lands, and shops or open the lister portal to post and manage properties.</p>
@@ -75,7 +65,7 @@
       </div>
     </section>
 
-    <!-- Search & Filters -->
+    <!-- 3-Part Search & Filters -->
     <section class="card" id="searchPanel">
       <div class="segmented" id="intentSeg">
         <button type="button" class="seg-btn active" data-intent="All" onclick="setIntent('All')">All</button>
@@ -90,7 +80,7 @@
         </div>
         <div>
           <label for="searchKeyword">Keyword / Title</label>
-          <input type="text" id="searchKeyword" placeholder="e.g. 3-bedroom, self-con, shop, plot" oninput="syncKeywordFromFilter()" />
+          <input type="text" id="searchKeyword" placeholder="e.g. 3-bedroom, self-con, shop, plot" oninput="renderListings()" />
         </div>
       </div>
 
@@ -99,7 +89,7 @@
           <label for="maxBudgetFilter">Max Budget (₦)</label>
           <input type="number" id="maxBudgetFilter" placeholder="Any price" oninput="renderListings()" />
         </div>
-        <div class="checkbox-row" style="padding-top: 24px;">
+        <div class="checkbox-row" style="padding-top: 22px;">
           <input type="checkbox" id="verifiedOnlyFilter" onchange="renderListings()" />
           <label for="verifiedOnlyFilter" style="margin:0; font-weight:600;">Verified only</label>
         </div>
@@ -108,13 +98,13 @@
 
     <!-- Category Pills -->
     <div class="pill-row" id="categoryPills">
-      <button type="button" class="pill active" data-cat="All" onclick="setCategory('All')">All</button>
-      <button type="button" class="pill" data-cat="Houses" onclick="setCategory('Houses')">Houses</button>
-      <button type="button" class="pill" data-cat="Apartments" onclick="setCategory('Apartments')">Apartments</button>
-      <button type="button" class="pill" data-cat="Land" onclick="setCategory('Land')">Land</button>
-      <button type="button" class="pill" data-cat="Shops" onclick="setCategory('Shops')">Shops</button>
-      <button type="button" class="pill" data-cat="Commercial" onclick="setCategory('Commercial')">Commercial</button>
-      <button type="button" class="pill" data-cat="Short Lets" onclick="setCategory('Short Lets')">Short Lets</button>
+      <button class="pill active" data-cat="All" onclick="setCategory('All')">All</button>
+      <button class="pill" data-cat="Houses" onclick="setCategory('Houses')">Houses</button>
+      <button class="pill" data-cat="Apartments" onclick="setCategory('Apartments')">Apartments</button>
+      <button class="pill" data-cat="Land" onclick="setCategory('Land')">Land</button>
+      <button class="pill" data-cat="Shops" onclick="setCategory('Shops')">Shops</button>
+      <button class="pill" data-cat="Commercial" onclick="setCategory('Commercial')">Commercial</button>
+      <button class="pill" data-cat="Short Lets" onclick="setCategory('Short Lets')">Short Lets</button>
     </div>
 
     <!-- Results Header & Sort -->
@@ -148,52 +138,15 @@
 
   <script src="app.js"></script>
   <script>
-    const DEFAULT_IMG = typeof FMH_DEFAULT_IMG !== 'undefined' ? FMH_DEFAULT_IMG : '';
     let listings = [];
     let intent = 'All';
     let category = 'All';
     let savedOnly = false;
 
-    function syncThemeButton() {
-      const btn = document.getElementById('themeToggleBtn');
-      if (!btn) return;
-      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-      btn.textContent = isDark ? '☀️ Light' : '🌙 Dark';
-    }
-
-    function toggleTheme() {
-      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-      if (isDark) {
-        document.documentElement.removeAttribute('data-theme');
-        localStorage.setItem('fmh_theme', 'light');
-      } else {
-        document.documentElement.setAttribute('data-theme', 'dark');
-        localStorage.setItem('fmh_theme', 'dark');
-      }
-      syncThemeButton();
-    }
-
-    function syncQuickSearch() {
-      const q = document.getElementById('quickSearchInput').value;
-      document.getElementById('searchKeyword').value = q;
-      renderListings();
-    }
-
-    function syncKeywordFromFilter() {
-      document.getElementById('quickSearchInput').value = document.getElementById('searchKeyword').value;
-      renderListings();
-    }
-
     function isVideoMedia(url) {
       return /\/video\/upload\//i.test(url) || /\.(mp4|mov|webm|m4v|ogg)(\?|$)/i.test(url);
     }
 
-    function getInitials(name) {
-      const parts = String(name || 'PL').trim().split(/\s+/);
-      return ((parts[0] && parts[0][0]) || '') + ((parts[1] && parts[1][0]) || '');
-    }
-
-    syncThemeButton();
     FMH.initHeaderAndNav('explore');
     loadListings();
 
@@ -211,7 +164,6 @@
 
     function focusExplore() {
       savedOnly = false;
-      document.getElementById('savedFilterBtn').classList.remove('active');
       renderListings();
       document.getElementById('searchPanel').scrollIntoView({ behavior: 'smooth' });
     }
@@ -225,22 +177,18 @@
     function setCategory(cat) {
       category = cat;
       savedOnly = false;
-      document.getElementById('savedFilterBtn').classList.remove('active');
       document.querySelectorAll('#categoryPills .pill').forEach(p => p.classList.toggle('active', p.dataset.cat === cat));
       renderListings();
     }
 
     function toggleSavedFilter() {
       savedOnly = !savedOnly;
-      document.getElementById('savedFilterBtn').classList.toggle('active', savedOnly);
       renderListings();
       document.getElementById('resultsHeading').scrollIntoView({ behavior: 'smooth' });
     }
 
     function renderListings() {
       const savedIds = FMH.getSavedIds();
-      document.getElementById('savedCountBadge').textContent = savedIds.length;
-
       const loc = (document.getElementById('searchLocation').value || '').trim().toLowerCase();
       const kw = (document.getElementById('searchKeyword').value || '').trim().toLowerCase();
       const maxBudget = Number(document.getElementById('maxBudgetFilter').value || 0);
@@ -287,14 +235,13 @@
         return;
       }
 
-      feed.innerHTML = filtered.map((item, idx) => {
+      feed.innerHTML = filtered.map(item => {
         const mediaUrls = (item.Image_URLs || '').split(',').map(u => u.trim()).filter(Boolean);
         const coverImg = mediaUrls.find(u => !isVideoMedia(u));
         const firstVideo = mediaUrls.find(u => isVideoMedia(u));
-        const img = coverImg || DEFAULT_IMG;
+        const img = coverImg || FMH_DEFAULT_IMG;
         const verified = String(item.Verified_Status || '').toLowerCase().includes('verified');
         const isSaved = savedIds.includes(item.Listing_ID);
-        const locationLabel = [item.City_Area, item.Landmark_Address].filter(Boolean).join(' • ');
 
         const specs = [];
         if (item.Category === 'Shops' || item.Category === 'Commercial') {
@@ -309,84 +256,44 @@
         }
         if (item.Amenities) specs.push(item.Amenities.split(',')[0].trim());
 
-        const mediaStage = coverImg
-          ? `<div class="card-media">
-               <div id="card-media-${idx}" data-mode="img">
-                 <img class="listing-img" src="${FMH.escapeHtml(img)}" alt="${FMH.escapeHtml(item.Title)}" onerror="this.onerror=null;this.src='${FMH.escapeHtml(DEFAULT_IMG)}'" />
-               </div>
-               <div class="media-overlay-top">
-                 <div class="badge-row" style="margin:0;">
-                   <span class="badge badge-intent">${FMH.escapeHtml(item.Intent || 'Listing')}</span>
-                   ${verified ? `<span class="badge badge-verified">✓ ${FMH.escapeHtml(item.Verified_Status)}</span>` : ''}
-                 </div>
-                 ${firstVideo ? `<button type="button" class="badge badge-neutral" style="border:none;cursor:pointer;pointer-events:auto;" data-media-idx="${idx}" data-img="${FMH.escapeHtml(img)}" data-video="${FMH.escapeHtml(firstVideo)}" data-title="${FMH.escapeHtml(item.Title)}" onclick="toggleCardMediaFromBtn(this)">🎥 Video</button>` : ''}
-               </div>
-               ${locationLabel ? `<div class="media-overlay-bottom">📍 ${FMH.escapeHtml(locationLabel)}</div>` : ''}
+        const safeId = FMH.escapeHtml(item.Listing_ID);
+        const cardMediaHtml = coverImg
+          ? `<div id="card-media-${safeId}" data-mode="img" data-img="${FMH.escapeHtml(img)}" data-video="${FMH.escapeHtml(firstVideo || '')}" data-title="${FMH.escapeHtml(item.Title)}">
+               <img class="listing-img" src="${FMH.escapeHtml(img)}" alt="${FMH.escapeHtml(item.Title)}" onerror="this.onerror=null;this.src='${FMH_DEFAULT_IMG}'" />
              </div>`
           : (firstVideo
-              ? `<div class="card-media">
-                   <video class="listing-img" src="${FMH.escapeHtml(firstVideo)}" controls playsinline preload="metadata" style="object-fit:cover;background:#000;"></video>
-                   ${locationLabel ? `<div class="media-overlay-bottom">📍 ${FMH.escapeHtml(locationLabel)}</div>` : ''}
-                 </div>`
-              : `<div class="card-media">
-                   <img class="listing-img" src="${FMH.escapeHtml(DEFAULT_IMG)}" alt="${FMH.escapeHtml(item.Title)}" />
-                   ${locationLabel ? `<div class="media-overlay-bottom">📍 ${FMH.escapeHtml(locationLabel)}</div>` : ''}
-                 </div>`);
+              ? `<video class="listing-img" src="${FMH.escapeHtml(firstVideo)}" controls playsinline preload="metadata" style="object-fit:cover;background:#000;"></video>`
+              : `<img class="listing-img" src="${FMH_DEFAULT_IMG}" alt="${FMH.escapeHtml(item.Title)}" />`);
 
         return `
           <article class="listing-card">
-            ${mediaStage}
+            ${cardMediaHtml}
             <div class="listing-body">
               <div class="badge-row">
-                <span class="badge badge-neutral">${FMH.escapeHtml(item.Category || 'Property')}</span>
+                <span class="badge badge-intent">${FMH.escapeHtml(item.Intent || 'Listing')}</span>
+                <span class="badge badge-neutral">${FMH.escapeHtml(item.Category || '')}</span>
+                ${(coverImg && firstVideo)
+                  ? `<button type="button" class="badge badge-neutral" style="border:none;cursor:pointer;font-weight:600;" onclick="toggleCardMedia('${safeId}', this)">🎥 Video</button>`
+                  : ''}
+                ${verified ? `<span class="badge badge-verified">✓ ${FMH.escapeHtml(item.Verified_Status)}</span>` : ''}
               </div>
               <h3>${FMH.escapeHtml(item.Title)}</h3>
+              <div class="muted">${FMH.escapeHtml(item.City_Area || '')}${item.Landmark_Address ? ' • ' + FMH.escapeHtml(item.Landmark_Address) : ''}</div>
               <div class="price">${FMH.formatPrice(item.Price)} <span>${FMH.escapeHtml(item.Billing_Cycle || '')}</span></div>
               ${specs.length ? `<div class="specs">${FMH.escapeHtml(specs.join(' • '))}</div>` : ''}
               <div class="lister-line">
-                <span class="lister-avatar">${FMH.escapeHtml(getInitials(item.Listed_By_Name))}</span>
-                <span>Listed by: <strong>${FMH.escapeHtml(item.Listed_By_Name || 'Property Lister')}</strong>${item.Lister_Role ? ` (${FMH.escapeHtml(item.Lister_Role)})` : ''}</span>
+                Listed by: <strong>${FMH.escapeHtml(item.Listed_By_Name || 'Property Lister')}</strong>
+                ${item.Lister_Role ? ` (${FMH.escapeHtml(item.Lister_Role)})` : ''}
               </div>
               <div class="card-actions">
-                <button type="button" class="btn btn-outline btn-sm" data-id="${FMH.escapeHtml(item.Listing_ID)}" onclick="openDetails(this.dataset.id)">View Details</button>
-                <button type="button" class="btn btn-primary btn-sm" data-id="${FMH.escapeHtml(item.Listing_ID)}" onclick="startInquiry(this.dataset.id)">Contact</button>
-                <button type="button" class="btn btn-outline btn-sm" style="flex:0;" data-id="${FMH.escapeHtml(item.Listing_ID)}" onclick="toggleSave(this.dataset.id)">${isSaved ? 'Saved' : 'Save'}</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="openDetails('${FMH.escapeHtml(item.Listing_ID)}')">View Details</button>
+                <button type="button" class="btn btn-primary btn-sm" onclick="startInquiry('${FMH.escapeHtml(item.Listing_ID)}')">Contact</button>
+                <button type="button" class="btn btn-outline btn-sm" style="flex:0;" onclick="toggleSave('${FMH.escapeHtml(item.Listing_ID)}')">${isSaved ? 'Saved' : 'Save'}</button>
               </div>
             </div>
           </article>
         `;
       }).join('');
-    }
-
-    function toggleCardMediaFromBtn(btn) {
-      const idx = btn.dataset.mediaIdx;
-      const box = document.getElementById('card-media-' + idx);
-      if (!box) return;
-
-      const isShowingImg = box.dataset.mode !== 'video';
-      if (isShowingImg && btn.dataset.video) {
-        const video = document.createElement('video');
-        video.className = 'listing-img';
-        video.src = btn.dataset.video;
-        video.controls = true;
-        video.playsInline = true;
-        video.autoplay = true;
-        video.preload = 'metadata';
-        video.style.objectFit = 'cover';
-        video.style.background = '#000';
-        box.replaceChildren(video);
-        box.dataset.mode = 'video';
-        btn.textContent = '🖼️ Photo';
-      } else {
-        const img = document.createElement('img');
-        img.className = 'listing-img';
-        img.src = btn.dataset.img || DEFAULT_IMG;
-        img.alt = btn.dataset.title || 'Property';
-        img.onerror = function () { this.onerror = null; this.src = DEFAULT_IMG; };
-        box.replaceChildren(img);
-        box.dataset.mode = 'img';
-        btn.textContent = '🎥 Video';
-      }
     }
 
     function openDetails(listingId) {
@@ -408,7 +315,7 @@
       const card = document.getElementById('listingDetailCard');
       card.style.display = 'block';
       card.innerHTML = `
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; gap:8px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
           <h3 class="section-title" style="margin:0;">${FMH.escapeHtml(item.Title)}</h3>
           <button type="button" class="btn btn-outline btn-sm" onclick="closeDetails()">Close</button>
         </div>
@@ -417,7 +324,7 @@
         <p class="muted" style="margin-bottom:8px;">Location: ${FMH.escapeHtml(item.City_Area || '')}, ${FMH.escapeHtml(item.State || '')} (${FMH.escapeHtml(item.Landmark_Address || '')})</p>
         <p style="margin-bottom:10px;">${FMH.escapeHtml(item.Description || 'No additional description provided.')}</p>
         <p class="muted" style="margin-bottom:12px;">Listed by: <strong>${FMH.escapeHtml(item.Listed_By_Name || '')}</strong> • ${FMH.escapeHtml(item.Verified_Status || '')}</p>
-        <button type="button" class="btn btn-primary btn-full" data-id="${FMH.escapeHtml(item.Listing_ID)}" onclick="startInquiry(this.dataset.id)">Message Lister About This Property</button>
+        <button type="button" class="btn btn-primary btn-full" onclick="startInquiry('${FMH.escapeHtml(item.Listing_ID)}')">Message Lister About This Property</button>
       `;
       card.scrollIntoView({ behavior: 'smooth' });
     }
@@ -426,6 +333,24 @@
       const card = document.getElementById('listingDetailCard');
       card.querySelectorAll('video').forEach(v => v.pause());
       card.style.display = 'none';
+    }
+
+    function toggleCardMedia(listingId, btn) {
+      const box = document.getElementById('card-media-' + listingId);
+      if (!box) return;
+
+      const isShowingImg = box.dataset.mode === 'img';
+      if (isShowingImg && box.dataset.video) {
+        box.innerHTML = `<video class="listing-img" src="${box.dataset.video}" controls playsinline autoplay preload="metadata" style="object-fit:cover;background:#000;"></video>`;
+        box.dataset.mode = 'video';
+        btn.textContent = '🖼️ Photo';
+      } else {
+        const oldVid = box.querySelector('video');
+        if (oldVid) oldVid.pause();
+        box.innerHTML = `<img class="listing-img" src="${box.dataset.img}" alt="${box.dataset.title}" onerror="this.onerror=null;this.src='${FMH_DEFAULT_IMG}'" />`;
+        box.dataset.mode = 'img';
+        btn.textContent = '🎥 Video';
+      }
     }
 
     function startInquiry(listingId) {
