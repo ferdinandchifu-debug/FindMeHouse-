@@ -807,4 +807,50 @@ textarea {
     right: 0;
   }
 }
+/* Dark Mode Theme Variables & Surface Overrides */
+[data-theme="dark"] {
+  --bg: #07111a;
+  --card: #0e1d29;
+  --text: #f1f5f9;
+  --muted: #9fb3c8;
+  --border: #233b4d;
+  --teal-light: rgba(11, 138, 132, 0.2);
+}
+
+[data-theme="dark"] .section-title,
+[data-theme="dark"] .role-card h3,
+[data-theme="dark"] label,
+[data-theme="dark"] .lister-line strong,
+[data-theme="dark"] .stat-num,
+[data-theme="dark"] .request-meta-val,
+[data-theme="dark"] .pill,
+[data-theme="dark"] .badge-neutral {
+  color: #f1f5f9;
+}
+
+[data-theme="dark"] input,
+[data-theme="dark"] select,
+[data-theme="dark"] textarea,
+[data-theme="dark"] .btn-outline,
+[data-theme="dark"] .seg-btn,
+[data-theme="dark"] .stat-box,
+[data-theme="dark"] .thread-item,
+[data-theme="dark"] .request-card,
+[data-theme="dark"] .request-meta-grid,
+[data-theme="dark"] .chat-feed,
+[data-theme="dark"] .bubble-them {
+  background: #132534;
+  color: #f1f5f9;
+  border-color: #233b4d;
+}
+
+[data-theme="dark"] .seg-btn.active {
+  background: var(--teal);
+  color: #ffffff;
+  border-color: var(--teal);
+}
+
+[data-theme="dark"] .role-card {
+  background: linear-gradient(180deg, #0e1d29 72%, #132b36 100%);
+}
 
