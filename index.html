@@ -2,8 +2,6 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FindMeHouse — Homes, Lands &amp; Real Estate</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>FindMeHouse — Homes, Lands &amp; Real Estate</title>
   <script>
@@ -12,24 +10,17 @@
     }
   </script>
   <link rel="stylesheet" href="styles.css" />
-
-  <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <header class="topbar">
+    <header class="topbar compact-topbar">
     <div class="topbar-inner">
       <a href="index.html" class="brand">
-        <div class="brand-mark">🏠</div>
-        <div>
-          <div class="brand-title">Find<span>Me</span>House</div>
-          <div class="brand-sub">Direct connection to homes, lands &amp; real estate</div>
-        </div>
+        <div class="brand-title">Find<span>Me</span>House</div>
       </a>
       <div class="top-actions">
-              <div class="top-actions">
         <button
           type="button"
-          class="mode-pill-switch mode-pill-corner"
+          class="mode-pill-switch mode-pill-mini"
           id="themeSwitch"
           role="switch"
           aria-checked="false"
@@ -37,99 +28,62 @@
           onclick="FMH.toggleTheme()"
         >
           <span class="mode-pill-thumb" id="themeSwitchIcon" aria-hidden="true">☀️</span>
-          <span id="themeSwitchLabel">Light Mode</span>
+          <span id="themeSwitchLabel">Light</span>
         </button>
-        <a href="account.html#notifications" class="icon-btn" title="Notifications">
-
-        <a href="account.html#notifications" class="icon-btn" title="Notifications">
+        <a href="account.html#notifications" class="icon-btn icon-circle" title="Notifications">
           🔔 <span class="badge-dot" id="notifDot"></span>
         </a>
-        <button type="button" class="icon-btn" onclick="toggleSavedFilter()" title="Saved Listings">
-          🔖 <span id="savedCountBadge">0</span>
-        </button>
         <a href="account.html" class="icon-btn" id="headerAuthBtn">Account</a>
+      </div>
+    </div>
+
+    <div class="hero-search-wrap">
+      <div class="hero-search-pill">
+        <span class="search-icon" aria-hidden="true">🔍</span>
+        <input
+          type="text"
+          id="searchLocation"
+          placeholder="Search Awada, Onitsha, Lagos, Abuja..."
+          oninput="renderListings()"
+        />
       </div>
     </div>
   </header>
 
-  <section class="hero-banner">
-    <div class="hero-inner">
-      <h1 class="hero-title">Find your next <span>House</span></h1>
-      <p class="hero-sub">Browse available flats, self-con, apartments, homes, lands, and shops or open the lister portal to post and manage properties.</p>
-      <div class="hero-accent"></div>
-    </div>
-  </section>
-
   <main class="container">
     <div id="globalBanner" class="banner"></div>
 
-    <!-- Gateway Block (Browse First) -->
-    <section class="card" id="gatewayCard">
-      <h2 class="section-title">Get Started</h2>
-      <p class="muted">Browse available flats, self-con, apartments, homes, lands, and shops or open the lister portal to post and manage properties.</p>
-      <div class="gateway-grid">
-        <button type="button" class="role-card" onclick="focusExplore()">
-          <div class="role-icon">🏠</div>
-          <div>
-            <span class="badge badge-intent">Buyer / Tenant</span>
-            <h3 style="margin-top:6px;">Explore Listings</h3>
-            <p class="muted">Search by rent or buy, location, property type, or shop visibility.</p>
-          </div>
-          <span class="btn btn-navy btn-sm">Browse Now →</span>
-        </button>
-        <a href="lister.html" class="role-card">
-          <div class="role-icon">✏️</div>
-          <div>
-            <span class="badge badge-verified">Landlord / Agent / Attorney</span>
-            <h3 style="margin-top:6px;">Lister &amp; Landlord Portal</h3>
-            <p class="muted">Post properties for review, manage status, and apply for verification.</p>
-          </div>
-          <span class="btn btn-teal btn-sm">Open Lister Portal →</span>
-        </a>
-      </div>
-    </section>
+    <!-- Single-row compact filter bar (All | Property Type dropdown | Max Budget | Verified only) -->
+    <div class="filter-strip" id="filterStrip">
+      <button type="button" class="filter-chip active" id="allFilterBtn" onclick="resetQuickFilters()">All</button>
 
-    <!-- 3-Part Search & Filters -->
-    <section class="card" id="searchPanel">
-      <div class="segmented" id="intentSeg">
-        <button type="button" class="seg-btn active" data-intent="All" onclick="setIntent('All')">All</button>
-        <button type="button" class="seg-btn" data-intent="For Rent" onclick="setIntent('For Rent')">For Rent</button>
-        <button type="button" class="seg-btn" data-intent="For Sale" onclick="setIntent('For Sale')">For Sale</button>
-      </div>
+      <select id="categorySelect" class="filter-chip-select" aria-label="Property type" onchange="setCategory(this.value)">
+        <option value="All">Type: All</option>
+        <option value="Houses">Houses</option>
+        <option value="Apartments">Apartments</option>
+        <option value="Land">Land</option>
+        <option value="Shops">Shops</option>
+        <option value="Commercial">Commercial</option>
+        <option value="Short Lets">Short Lets</option>
+      </select>
 
-      <div class="grid-2">
-        <div>
-          <label for="searchLocation">Location / Area</label>
-          <input type="text" id="searchLocation" placeholder="e.g. Awada, Onitsha, Obosi" oninput="renderListings()" />
-        </div>
-        <div>
-          <label for="searchKeyword">Keyword / Title</label>
-          <input type="text" id="searchKeyword" placeholder="e.g. 3-bedroom, self-con, shop, plot" oninput="renderListings()" />
-        </div>
-      </div>
+      <input
+        type="number"
+        id="maxBudgetFilter"
+        class="filter-chip-input"
+        placeholder="Max ₦"
+        aria-label="Max budget"
+        oninput="renderListings()"
+      />
 
-      <div class="grid-2">
-        <div>
-          <label for="maxBudgetFilter">Max Budget (₦)</label>
-          <input type="number" id="maxBudgetFilter" placeholder="Any price" oninput="renderListings()" />
-        </div>
-        <div class="checkbox-row" style="padding-top: 22px;">
-          <input type="checkbox" id="verifiedOnlyFilter" onchange="renderListings()" />
-          <label for="verifiedOnlyFilter" style="margin:0; font-weight:600;">Verified only</label>
-        </div>
-      </div>
-    </section>
-
-    <!-- Category Pills -->
-    <div class="pill-row" id="categoryPills">
-      <button class="pill active" data-cat="All" onclick="setCategory('All')">All</button>
-      <button class="pill" data-cat="Houses" onclick="setCategory('Houses')">Houses</button>
-      <button class="pill" data-cat="Apartments" onclick="setCategory('Apartments')">Apartments</button>
-      <button class="pill" data-cat="Land" onclick="setCategory('Land')">Land</button>
-      <button class="pill" data-cat="Shops" onclick="setCategory('Shops')">Shops</button>
-      <button class="pill" data-cat="Commercial" onclick="setCategory('Commercial')">Commercial</button>
-      <button class="pill" data-cat="Short Lets" onclick="setCategory('Short Lets')">Short Lets</button>
+      <label class="filter-chip-check" for="verifiedOnlyFilter">
+        <input type="checkbox" id="verifiedOnlyFilter" onchange="renderListings()" />
+        <span>Verified</span>
+      </label>
     </div>
+
+    <!-- Hidden input kept so existing JS selectors never throw errors -->
+    <input type="hidden" id="searchKeyword" value="" />
 
     <!-- Results Header & Sort -->
     <div class="results-bar">
@@ -204,6 +158,21 @@
       document.querySelectorAll('#categoryPills .pill').forEach(p => p.classList.toggle('active', p.dataset.cat === cat));
       renderListings();
     }
+        function resetQuickFilters() {
+      category = 'All';
+      intent = 'All';
+      savedOnly = false;
+      const sel = document.getElementById('categorySelect');
+      if (sel) sel.value = 'All';
+      const max = document.getElementById('maxBudgetFilter');
+      if (max) max.value = '';
+      const ver = document.getElementById('verifiedOnlyFilter');
+      if (ver) ver.checked = false;
+      const allBtn = document.getElementById('allFilterBtn');
+      if (allBtn) allBtn.classList.add('active');
+      renderListings();
+    }
+
 
     function toggleSavedFilter() {
       savedOnly = !savedOnly;
@@ -280,43 +249,42 @@
         }
         if (item.Amenities) specs.push(item.Amenities.split(',')[0].trim());
 
-        const safeId = FMH.escapeHtml(item.Listing_ID);
-        const cardMediaHtml = coverImg
-          ? `<div id="card-media-${safeId}" data-mode="img" data-img="${FMH.escapeHtml(img)}" data-video="${FMH.escapeHtml(firstVideo || '')}" data-title="${FMH.escapeHtml(item.Title)}">
-               <img class="listing-img" src="${FMH.escapeHtml(img)}" alt="${FMH.escapeHtml(item.Title)}" onerror="this.onerror=null;this.src='${FMH_DEFAULT_IMG}'" />
-             </div>`
+                const safeId = FMH.escapeHtml(item.Listing_ID);
+        const locLabel = [item.City_Area, item.State].filter(Boolean).join(', ');
+        const mediaInner = coverImg
+          ? `<img class="listing-img" src="${FMH.escapeHtml(img)}" alt="${FMH.escapeHtml(item.Title)}" onerror="this.onerror=null;this.src='${FMH_DEFAULT_IMG}'" />`
           : (firstVideo
               ? `<video class="listing-img" src="${FMH.escapeHtml(firstVideo)}" controls playsinline preload="metadata" style="object-fit:cover;background:#000;"></video>`
               : `<img class="listing-img" src="${FMH_DEFAULT_IMG}" alt="${FMH.escapeHtml(item.Title)}" />`);
 
+        const cardMediaHtml = `
+          <div class="listing-media-wrap" id="card-media-${safeId}" data-mode="img" data-img="${FMH.escapeHtml(img)}" data-video="${FMH.escapeHtml(firstVideo || '')}" data-title="${FMH.escapeHtml(item.Title)}">
+            ${mediaInner}
+            ${verified ? `<span class="media-badge-verified">✓ Verified</span>` : ''}
+            ${locLabel ? `<span class="media-badge-location">📍 ${FMH.escapeHtml(locLabel)}</span>` : ''}
+          </div>
+        `;
+
         return `
-          <article class="listing-card">
+          <article class="listing-card listing-card-clean">
             ${cardMediaHtml}
             <div class="listing-body">
-              <div class="badge-row">
-                <span class="badge badge-intent">${FMH.escapeHtml(item.Intent || 'Listing')}</span>
-                <span class="badge badge-neutral">${FMH.escapeHtml(item.Category || '')}</span>
-                ${(coverImg && firstVideo)
-                  ? `<button type="button" class="badge badge-neutral" style="border:none;cursor:pointer;font-weight:600;" onclick="toggleCardMedia('${safeId}', this)">🎥 Video</button>`
-                  : ''}
-                ${verified ? `<span class="badge badge-verified">✓ ${FMH.escapeHtml(item.Verified_Status)}</span>` : ''}
-              </div>
-              <h3>${FMH.escapeHtml(item.Title)}</h3>
-              <div class="muted">${FMH.escapeHtml(item.City_Area || '')}${item.Landmark_Address ? ' • ' + FMH.escapeHtml(item.Landmark_Address) : ''}</div>
+              <h3 class="listing-title-clean">${FMH.escapeHtml(item.Title)}</h3>
               <div class="price">${FMH.formatPrice(item.Price)} <span>${FMH.escapeHtml(item.Billing_Cycle || '')}</span></div>
               ${specs.length ? `<div class="specs">${FMH.escapeHtml(specs.join(' • '))}</div>` : ''}
               <div class="lister-line">
-                Listed by: <strong>${FMH.escapeHtml(item.Listed_By_Name || 'Property Lister')}</strong>
-                ${item.Lister_Role ? ` (${FMH.escapeHtml(item.Lister_Role)})` : ''}
+                <strong>${FMH.escapeHtml(item.Listed_By_Name || 'Property Lister')}</strong>
+                ${verified ? `<span class="inline-verified-check" title="Verified">✓</span>` : ''}
               </div>
               <div class="card-actions">
-                <button type="button" class="btn btn-outline btn-sm" onclick="openDetails('${FMH.escapeHtml(item.Listing_ID)}')">View Details</button>
-                <button type="button" class="btn btn-primary btn-sm" onclick="startInquiry('${FMH.escapeHtml(item.Listing_ID)}')">Contact</button>
-                <button type="button" class="btn btn-outline btn-sm" style="flex:0;" onclick="toggleSave('${FMH.escapeHtml(item.Listing_ID)}')">${isSaved ? 'Saved' : 'Save'}</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="openDetails('${safeId}')">View Details</button>
+                <button type="button" class="btn btn-primary btn-sm" onclick="startInquiry('${safeId}')">Contact</button>
+                <button type="button" class="btn btn-outline btn-sm" style="flex:0;" onclick="toggleSave('${safeId}')">${isSaved ? 'Saved' : 'Save'}</button>
               </div>
             </div>
           </article>
         `;
+
       }).join('');
     }
 
