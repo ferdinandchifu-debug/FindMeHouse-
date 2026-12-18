@@ -13,42 +13,49 @@
 </head>
 <body>
     <header class="topbar compact-topbar">
-    <div class="topbar-inner">
-      <a href="index.html" class="brand">
-        <div class="brand-title">Find<span>Me</span>House</div>
-      </a>
-      <div class="top-actions">
-        <button
-          type="button"
-          class="mode-pill-switch mode-pill-mini"
-          id="themeSwitch"
-          role="switch"
-          aria-checked="false"
-          aria-label="Toggle dark mode"
-          onclick="FMH.toggleTheme()"
-        >
-          <span class="mode-pill-thumb" id="themeSwitchIcon" aria-hidden="true">☀️</span>
-          <span id="themeSwitchLabel">Light</span>
-        </button>
-        <a href="account.html#notifications" class="icon-btn icon-circle" title="Notifications">
-          🔔 <span class="badge-dot" id="notifDot"></span>
-        </a>
-        <a href="account.html" class="icon-btn" id="headerAuthBtn">Account</a>
-      </div>
-    </div>
+  <div class="topbar-inner">
+    <a class="brand" href="index.html">
+      <div class="brand-mark">🏠</div>
+      <div class="brand-title">FindMe<span>House</span></div>
+    </a>
 
-    <div class="hero-search-wrap">
-      <div class="hero-search-pill">
-        <span class="search-icon" aria-hidden="true">🔍</span>
-        <input
-          type="text"
-          id="searchLocation"
-          placeholder="Search Awada, Onitsha, Lagos, Abuja..."
-          oninput="renderListings()"
-        />
-      </div>
+    <div class="top-actions">
+      <button
+        type="button"
+        class="mode-pill-switch mode-pill-mini"
+        data-theme-toggle
+        aria-label="Toggle dark mode"
+        title="Toggle dark mode"
+      >
+        <span class="mode-pill-thumb" data-theme-icon>☀️</span>
+      </button>
+
+      <a class="icon-btn icon-circle" href="messages.html" aria-label="Notifications" title="Notifications">
+        🔔<span class="badge-dot" id="notifDot"></span>
+      </a>
+
+      <a class="icon-btn header-auth-pill" id="headerAuthBtn" href="account.html">Account</a>
     </div>
-  </header>
+  </div>
+
+  <div class="hero-copy">
+    <h1 class="hero-headline">Find your next <span>Home, Land or Shop</span></h1>
+    <p class="hero-kicker">Direct connections to verified owners &amp; agents</p>
+  </div>
+
+  <div class="hero-search-wrap">
+    <div class="hero-search-pill">
+      <span class="search-icon">🔍</span>
+      <input
+        id="searchInput"
+        type="search"
+        placeholder="Search Awada, Onitsha, Lagos, Abuja..."
+        autocomplete="off"
+      />
+    </div>
+  </div>
+</header>
+
 
   <main class="container">
     <div id="globalBanner" class="banner"></div>
