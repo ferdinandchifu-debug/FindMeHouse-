@@ -134,6 +134,10 @@
     function isVideoMedia(url) {
       return /\/video\/upload\//i.test(url) || /\.(mp4|mov|webm|m4v|ogg)(\?|$)/i.test(url);
     }
+    function isVerified(status) {
+      const s = String(status || '').trim().toLowerCase();
+      return s === 'verified' || s === 'true' || s === 'yes';
+    }
 
     FMH.initHeaderAndNav('explore');
     loadListings();
@@ -246,7 +250,8 @@
         const coverImg = mediaUrls.find(u => !isVideoMedia(u));
         const firstVideo = mediaUrls.find(u => isVideoMedia(u));
         const img = coverImg || FMH_DEFAULT_IMG;
-        const verified = String(item.Verified_Status || '').toLowerCase().includes('verified');
+                const verified = isVerified(item.Verified_Status);
+
         const isSaved = savedIds.includes(item.Listing_ID);
 
         const specs = [];
