@@ -204,7 +204,8 @@
         if (intent !== 'All' && item.Intent !== intent) return false;
         if (category !== 'All' && item.Category !== category) return false;
         if (maxBudget > 0 && Number(item.Price || 0) > maxBudget) return false;
-        if (verifiedOnly && !String(item.Verified_Status || '').toLowerCase().includes('verified')) return false;
+                if (verifiedOnly && !isVerified(item.Verified_Status)) return false;
+
 
         if (loc) {
           const hayLoc = `${item.State || ''} ${item.City_Area || ''} ${item.Landmark_Address || ''}`.toLowerCase();
@@ -222,8 +223,9 @@
       else if (sortBy === 'price_desc') filtered.sort((a, b) => Number(b.Price || 0) - Number(a.Price || 0));
       else if (sortBy === 'verified') {
         filtered.sort((a, b) => {
-          const av = String(a.Verified_Status || '').toLowerCase().includes('verified') ? 1 : 0;
-          const bv = String(b.Verified_Status || '').toLowerCase().includes('verified') ? 1 : 0;
+                    const av = isVerified(a.Verified_Status) ? 1 : 0;
+          const bv = isVerified(b.Verified_Status) ? 1 : 0;
+
           return bv - av;
         });
       }
