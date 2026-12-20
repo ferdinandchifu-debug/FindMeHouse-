@@ -110,3 +110,63 @@ const FMH = {
     }
   }
 };
+(function () {
+  const THEME_KEY = 'fmh_theme';
+
+  function getPreferredTheme() {
+    try {
+      const saved = localStorage.getItem(THEME_KEY);
+      if (saved === 'dark' || saved === 'light') return saved;
+    } catch (e) {}
+    return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+      ? 'dark'
+      : 'light';
+  }
+
+  function applyTheme(theme) {
+    const resolved = theme === 'dark' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', resolved);
+    try {
+      localStorage.setItem(THEME_KEY, resolved);
+    } catch (e) {}
+
+    document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
+      const isDark = resolved === 'dark';
+      btn.textContent = isDark ? '☀️' : '🌙';
+      btn.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+      btn.setAttribute('title', isDark ? 'Light mode' : 'Dark mode');
+      btn.setAttribute('aria-pressed', String(isDark));
+    });
+  }
+
+  function toggleTheme() {
+    const current = document.documentElement.getAttribute('data-theme') || getPreferredTheme();
+    applyTheme(current === 'dark' ? 'light' : 'dark');
+  }
+
+  // Apply as early as possible when app.js loads
+  applyTheme(getPreferredTheme());
+
+  window.FMH = window.FMH || {};
+  window.FMH.applyTheme = applyTheme;
+  window.FMH.toggleTheme = toggleTheme;
+
+  const originalInit = window.FMH.initHeaderAndNav;
+  window.FMH.initHeaderAndNav = function (activeTab) {
+    if (typeof originalInit === 'function') {
+      originalInit.call(window.FMH, activeTab);
+    }
+
+    const topActions = document.querySelector('.topbar .top-actions');
+    if (topActions && !topActions.querySelector('[data-theme-toggle]')) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'theme-toggle-btn';
+      btn.setAttribute('data-theme-toggle', 'true');
+      btn.addEventListener('click', toggleTheme);
+      topActions.prepend(btn);
+    }
+
+    applyTheme(getPreferredTheme());
+  };
+})();
