@@ -52,6 +52,28 @@ const FMH = {
     }[s]));
   },
 
+  syncThemeSwitch() {
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    const sw = document.getElementById('themeSwitch');
+    const lbl = document.getElementById('themeSwitchLabel');
+    const icon = document.getElementById('themeSwitchIcon');
+    if (sw) sw.setAttribute('aria-checked', String(isDark));
+    if (lbl) lbl.textContent = isDark ? 'Dark Mode' : 'Light Mode';
+    if (icon) icon.textContent = isDark ? '🌙' : '☀️';
+  },
+
+  toggleTheme() {
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    if (isDark) {
+      document.documentElement.removeAttribute('data-theme');
+      localStorage.setItem('fmh_theme', 'light');
+    } else {
+      document.documentElement.setAttribute('data-theme', 'dark');
+      localStorage.setItem('fmh_theme', 'dark');
+    }
+    this.syncThemeSwitch();
+  },
+
   showBanner(msg, isError = false) {
     const el = document.getElementById('globalBanner');
     if (!el) return;
@@ -65,10 +87,12 @@ const FMH = {
       a.classList.toggle('active', a.dataset.tab === activeTab);
     });
 
+    this.syncThemeSwitch();
+
     const user = this.getUser();
     const authBtn = document.getElementById('headerAuthBtn');
     if (authBtn) {
-      authBtn.textContent = user ? user.fullName.split(' ')[0] : 'Account';
+      authBtn.textContent = user && user.fullName ? String(user.fullName).split(' ')[0] : 'Account';
     }
 
     const savedBadge = document.getElementById('savedCountBadge');
