@@ -3,17 +3,38 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Property Requests — FindMeHouse</title>
+  <title>Verified Agents — FindMeHouse</title>
   <link rel="stylesheet" href="styles.css" />
+  <style>
+    .agent-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(11, 37, 56, 0.55);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .agent-modal-backdrop.open { display: flex; }
+    .agent-modal {
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #fff;
+      border-radius: 16px 16px 0 0;
+      padding: 16px;
+    }
+  </style>
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-inner">
       <a href="index.html" class="brand">
-        <div class="brand-mark">📝</div>
+        <div class="brand-mark">🛡️</div>
         <div>
           <div class="brand-title">Find<span>Me</span>House</div>
-          <div class="brand-sub">Tell us what you are looking for</div>
+          <div class="brand-sub">Verified agents &amp; direct sourcing</div>
         </div>
       </a>
       <div class="top-actions">
@@ -23,48 +44,43 @@
     </div>
   </header>
 
-  <section class="hero-banner">
-    <div class="hero-inner">
-      <h1 class="hero-title">Find your next <span>House</span></h1>
-      <p class="hero-sub">Browse available flats, self-con, apartments, homes, lands, and shops or open the lister portal to post and manage properties.</p>
-      <div class="hero-accent"></div>
-    </div>
-  </section>
-
   <main class="container">
     <div id="globalBanner" class="banner"></div>
 
-    <!-- Structured Request Submission Form -->
     <div class="card">
-      <h2 class="section-title">Tell Us What You Need</h2>
-      <p class="muted">Can’t find the exact house, flat, self-con, shop, or land you want? Submit your structured request and we will source matching options for you.</p>
-
-      <form id="reqForm" onsubmit="submitRequest(event)">
-        <label for="reqName">Your Full Name *</label>
-        <input type="text" id="reqName" required placeholder="Full name" />
-
-        <div class="grid-2">
-          <div>
-            <label for="reqPhone">Phone / WhatsApp *</label>
-            <input type="tel" id="reqPhone" required placeholder="0803..." />
-          </div>
-          <div>
-            <label for="reqEmail">Email (Optional)</label>
-            <input type="email" id="reqEmail" placeholder="you@example.com" />
-          </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+        <div>
+          <h2 class="section-title" style="margin-bottom:2px;">Verified Agents</h2>
+          <p class="muted">Tap Message to send your budget, house type, and location directly.</p>
         </div>
+        <span class="badge badge-neutral" id="agentsCount">Loading...</span>
+      </div>
+      <div id="agentsBox"></div>
+    </div>
+  </main>
 
+  <div class="agent-modal-backdrop" id="agentModalBackdrop" aria-hidden="true">
+    <div class="agent-modal" role="dialog" aria-modal="true" aria-labelledby="modalAgentName">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+        <div>
+          <strong id="modalAgentName" style="font-size:1.05rem; color:var(--navy);">Message Agent</strong>
+          <div class="muted" id="modalAgentMeta"></div>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" id="closeAgentModalBtn">Close</button>
+      </div>
+
+      <form id="agentInquiryForm" onsubmit="sendAgentInquiry(event)">
         <div class="grid-2">
           <div>
-            <label for="reqIntent">Intent</label>
-            <select id="reqIntent">
+            <label for="inqIntent">Intent</label>
+            <select id="inqIntent">
               <option value="For Rent">For Rent</option>
               <option value="For Sale">For Sale</option>
             </select>
           </div>
           <div>
-            <label for="reqCategory">Property Type</label>
-            <select id="reqCategory">
+            <label for="inqCategory">Kind of House / Property</label>
+            <select id="inqCategory">
               <option value="Houses">Houses</option>
               <option value="Apartments">Apartments</option>
               <option value="Shops">Shops</option>
@@ -76,52 +92,24 @@
 
         <div class="grid-2">
           <div>
-            <label for="reqLocation">Preferred Location *</label>
-            <input type="text" id="reqLocation" required placeholder="e.g. Awada, Onitsha" />
+            <label for="inqLocation">Preferred Location *</label>
+            <input type="text" id="inqLocation" required placeholder="e.g. Awada, Obosi" />
           </div>
           <div>
-            <label for="reqBudget">Max Budget (₦)</label>
-            <input type="number" id="reqBudget" placeholder="e.g. 800000" />
+            <label for="inqBudget">Your Budget (₦) *</label>
+            <input type="number" id="inqBudget" required min="1" placeholder="Enter budget" />
           </div>
         </div>
 
-        <div class="grid-2">
-          <div>
-            <label for="reqRooms">Rooms / Plot Size Preference</label>
-            <input type="text" id="reqRooms" placeholder="e.g. Self-con, 2-bed flat, 1 plot" />
-          </div>
-          <div>
-            <label for="reqMoveIn">Timeline / Urgency</label>
-            <select id="reqMoveIn">
-              <option value="Immediate">Immediate</option>
-              <option value="Within 2 Weeks">Within 2 Weeks</option>
-              <option value="Within 1 Month">Within 1 Month</option>
-              <option value="Flexible">Flexible</option>
-            </select>
-          </div>
-        </div>
+        <label for="inqNotes">Extra Details (Optional)</label>
+        <textarea id="inqNotes" placeholder="Rooms, water, access road, timeline..."></textarea>
 
-        <label for="reqDetails">Requirements &amp; Notes</label>
-        <textarea id="reqDetails" placeholder="Room count, main street visibility, budget notes..."></textarea>
-
-        <div style="margin-top:14px;">
-          <button type="submit" class="btn btn-primary btn-full">Submit Sourcing Request</button>
+        <div style="margin-top:12px;">
+          <button type="submit" class="btn btn-primary btn-full">Send Message to Agent</button>
         </div>
       </form>
     </div>
-
-    <!-- Distinct Budget & Location Request Cards -->
-    <div class="card">
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
-        <div>
-          <h2 class="section-title" style="margin-bottom:2px;">Active Sourcing Requests</h2>
-          <p class="muted">Review budget &amp; location briefs and send a direct offer or contact.</p>
-        </div>
-        <span class="badge badge-neutral" id="reqCardsCount">0 Briefs</span>
-      </div>
-      <div id="requestCardsBox"></div>
-    </div>
-  </main>
+  </div>
 
   <nav class="bottom-nav">
     <a href="index.html" class="nav-link" data-tab="explore"><span class="nav-icon">🧭</span><span>Explore</span></a>
@@ -134,160 +122,130 @@
   <script src="app.js"></script>
   <script>
     FMH.initHeaderAndNav('requests');
-    const u = FMH.getUser();
-    if (u) {
-      document.getElementById('reqName').value = u.fullName || '';
-      document.getElementById('reqPhone').value = u.phone || '';
-      document.getElementById('reqEmail').value = u.email || '';
+    const currentUser = FMH.getUser();
+    let agents = [];
+    let selectedAgent = null;
+
+    const backdrop = document.getElementById('agentModalBackdrop');
+    document.getElementById('closeAgentModalBtn').addEventListener('click', closeAgentModal);
+    backdrop.addEventListener('click', (e) => { if (e.target === backdrop) closeAgentModal(); });
+
+    function openAgentModal(idx) {
+      selectedAgent = agents[idx];
+      if (!selectedAgent) return;
+      document.getElementById('modalAgentName').textContent = `Message ${selectedAgent.fullName}`;
+      document.getElementById('modalAgentMeta').textContent = selectedAgent.areasCovered || selectedAgent.role || 'Verified Agent';
+      document.getElementById('agentInquiryForm').reset();
+      backdrop.classList.add('open');
+      backdrop.setAttribute('aria-hidden', 'false');
     }
 
-    const STORAGE_KEY = 'fmh_local_requests';
-    let requestItems = loadStoredRequests();
-
-    function loadStoredRequests() {
-      try {
-        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-        if (Array.isArray(saved) && saved.length) return saved;
-      } catch (e) {}
-      return [
-        {
-          requestId: 'REQ-SAMPLE-1',
-          requesterName: 'Chinedu Okafor',
-          phone: '08030001122',
-          intent: 'For Rent',
-          category: 'Houses',
-          preferredLocation: 'Awada, Onitsha',
-          maxBudget: 750000,
-          timeline: 'Within 2 Weeks',
-          details: 'Looking for a neat self-con or 2-bedroom flat with steady water and good access road.',
-          contactUserId: 'USR-ADMIN'
-        },
-        {
-          requestId: 'REQ-SAMPLE-2',
-          requesterName: 'Amaka Nwosu',
-          phone: '08030003344',
-          intent: 'For Rent',
-          category: 'Shops',
-          preferredLocation: 'Obosi / Mgbemena Axis',
-          maxBudget: 500000,
-          timeline: 'Immediate',
-          details: 'Need a lock-up shop or mini-mart space with main street visibility.',
-          contactUserId: 'USR-ADMIN'
-        }
-      ];
+    function closeAgentModal() {
+      selectedAgent = null;
+      backdrop.classList.remove('open');
+      backdrop.setAttribute('aria-hidden', 'true');
     }
 
-    function saveStoredRequests(list) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
-    }
+    function renderAgents() {
+      const box = document.getElementById('agentsBox');
+      const countEl = document.getElementById('agentsCount');
+      countEl.textContent = `${agents.length} Agent${agents.length === 1 ? '' : 's'}`;
 
-    function renderRequestCards() {
-      const box = document.getElementById('requestCardsBox');
-      document.getElementById('reqCardsCount').textContent = `${requestItems.length} Brief${requestItems.length === 1 ? '' : 's'}`;
-
-      if (!requestItems.length) {
-        box.innerHTML = `<p class="muted">No sourcing requests yet. Use the form above to post one.</p>`;
+      if (!agents.length) {
+        box.innerHTML = `<p class="muted">No verified agents available right now.</p>`;
         return;
       }
 
-      box.innerHTML = requestItems.map((item, idx) => {
-        const budgetText = Number(item.maxBudget || 0) > 0
-          ? `${FMH.formatPrice(item.maxBudget)} max`
-          : 'Flexible budget';
-        const combinedNotes = [
-          item.roomsPref ? `Spec: ${item.roomsPref}` : '',
-          item.timeline ? `Timeline: ${item.timeline}` : '',
-          item.details || ''
-        ].filter(Boolean).join(' • ');
-
+      box.innerHTML = agents.map((a, idx) => {
+        const isSelf = currentUser && currentUser.userId === a.userId;
         return `
           <article class="request-card">
             <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
               <div>
-                <div class="badge-row" style="margin-bottom:4px;">
-                  <span class="badge badge-intent">${FMH.escapeHtml(item.intent || 'For Rent')}</span>
-                  <span class="badge badge-neutral">${FMH.escapeHtml(item.category || 'Houses')}</span>
-                </div>
-                <strong style="font-size:1rem; color:var(--navy);">${FMH.escapeHtml(item.requesterName || 'Tenant / Buyer')}</strong>
+                <strong style="font-size:1rem; color:var(--navy);">${FMH.escapeHtml(a.fullName)}</strong>
+                <div class="muted">${FMH.escapeHtml(a.role || 'Verified Agent')}${a.areasCovered ? ` • ${FMH.escapeHtml(a.areasCovered)}` : ''}</div>
               </div>
-              <span class="badge badge-verified">${FMH.escapeHtml(item.timeline || 'Active')}</span>
+              <span class="badge badge-verified">${FMH.escapeHtml(a.badgeLabel || 'Verified')}</span>
             </div>
-
-            <div class="request-meta-grid">
-              <div>
-                <div class="request-meta-label">Location</div>
-                <div class="request-meta-val">${FMH.escapeHtml(item.preferredLocation || 'Flexible')}</div>
-              </div>
-              <div>
-                <div class="request-meta-label">Budget</div>
-                <div class="request-meta-val" style="color:var(--teal);">${FMH.escapeHtml(budgetText)}</div>
-              </div>
-            </div>
-
-            ${combinedNotes ? `<p class="muted" style="margin-bottom:10px;">${FMH.escapeHtml(combinedNotes)}</p>` : ''}
-
-            <div class="card-actions">
-              <button type="button" class="btn btn-primary btn-sm" onclick="sendOfferForRequest(${idx})">Send Offer / Contact</button>
-              ${item.phone ? `<a class="btn btn-outline btn-sm" href="tel:${FMH.escapeHtml(item.phone)}">Call ${FMH.escapeHtml(item.phone)}</a>` : ''}
+            <div class="card-actions" style="margin-top:10px;">
+              ${isSelf
+                ? `<span class="muted">Your agent profile</span>`
+                : `<button type="button" class="btn btn-primary btn-sm" onclick="openAgentModal(${idx})">Message</button>`}
+              ${a.phone ? `<a class="btn btn-outline btn-sm" href="tel:${FMH.escapeHtml(a.phone)}">Call ${FMH.escapeHtml(a.phone)}</a>` : ''}
             </div>
           </article>
         `;
       }).join('');
     }
 
-    function sendOfferForRequest(index) {
-      const item = requestItems[index];
-      if (!item) return;
-      const budgetLabel = Number(item.maxBudget || 0) > 0 ? FMH.formatPrice(item.maxBudget) : 'your stated budget';
-      localStorage.setItem('fmh_pending_inquiry', JSON.stringify({
-        listingId: item.requestId || 'REQUEST-OFFER',
-        listingTitle: `Request: ${item.category} in ${item.preferredLocation} (${budgetLabel})`,
-        receiverId: item.contactUserId || 'USR-ADMIN',
-        receiverName: item.requesterName || 'Requester'
-      }));
-      window.location.href = 'messages.html';
-    }
-
-    async function submitRequest(e) {
+    async function sendAgentInquiry(e) {
       e.preventDefault();
-      const payload = {
-        action: 'submitRequest',
-        userId: u ? u.userId : 'GUEST',
-        requesterName: document.getElementById('reqName').value.trim(),
-        phone: document.getElementById('reqPhone').value.trim(),
-        email: document.getElementById('reqEmail').value.trim(),
-        intent: document.getElementById('reqIntent').value,
-        category: document.getElementById('reqCategory').value,
-        preferredLocation: document.getElementById('reqLocation').value.trim(),
-        maxBudget: document.getElementById('reqBudget').value,
-        roomsPref: document.getElementById('reqRooms').value.trim(),
-        timeline: document.getElementById('reqMoveIn').value,
-        details: document.getElementById('reqDetails').value.trim()
-      };
+      if (!selectedAgent) return;
 
-      const res = await FMH.post(payload);
+      const intent = document.getElementById('inqIntent').value;
+      const category = document.getElementById('inqCategory').value;
+      const location = document.getElementById('inqLocation').value.trim();
+      const budgetNum = Number(document.getElementById('inqBudget').value || 0);
+      const notes = document.getElementById('inqNotes').value.trim();
+
+      const messageText = [
+        `Direct Sourcing: ${intent} — ${category}`,
+        `Location: ${location}`,
+        `Budget: ${FMH.formatPrice(budgetNum)}`,
+        notes ? `Notes: ${notes}` : null
+      ].filter(Boolean).join(' | ');
+
+      const listingTitle = `${intent} ${category} (${location})`;
+
+      if (!currentUser) {
+        localStorage.setItem('fmh_pending_inquiry', JSON.stringify({
+          listingId: `AGENT-${selectedAgent.userId}`,
+          listingTitle,
+          receiverId: selectedAgent.userId,
+          receiverName: selectedAgent.fullName,
+          draftMessage: messageText
+        }));
+        window.location.href = 'account.html';
+        return;
+      }
+
+      const participants = [currentUser.userId, selectedAgent.userId].sort();
+      const threadId = `AGENT-${selectedAgent.userId}__${participants[0]}__${participants[1]}`;
+
+      const res = await FMH.post({
+        action: 'sendMessage',
+        threadId,
+        listingId: `AGENT-${selectedAgent.userId}`,
+        listingTitle,
+        senderId: currentUser.userId,
+        senderName: currentUser.fullName,
+        receiverId: selectedAgent.userId,
+        receiverName: selectedAgent.fullName,
+        messageText
+      });
 
       if (res.status === 'success') {
-        requestItems.unshift({
-          ...payload,
-          requestId: res.requestId || ('REQ-' + Date.now()),
-          contactUserId: (u && u.userId) ? u.userId : 'USR-ADMIN'
-        });
-        saveStoredRequests(requestItems);
-        renderRequestCards();
-        document.getElementById('reqForm').reset();
-        if (u) {
-          document.getElementById('reqName').value = u.fullName || '';
-          document.getElementById('reqPhone').value = u.phone || '';
-          document.getElementById('reqEmail').value = u.email || '';
-        }
-        FMH.showBanner(res.message);
+        window.location.href = 'messages.html';
       } else {
-        FMH.showBanner(res.message || 'Could not submit request.', true);
+        FMH.showBanner(res.message || 'Could not send message to agent.', true);
       }
     }
 
-    renderRequestCards();
+    async function loadVerifiedAgents() {
+      try {
+        const res = await FMH.get({ action: 'getVerifiedAgents' });
+        if (res.status === 'success') {
+          agents = res.agents || [];
+          renderAgents();
+          return;
+        }
+      } catch (e) {}
+      agents = [];
+      renderAgents();
+      FMH.showBanner('Unable to load verified agents right now.', true);
+    }
+
+    loadVerifiedAgents();
   </script>
 </body>
 </html>
