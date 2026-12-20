@@ -6,6 +6,27 @@
   <title>Requests &amp; Verified Agents — FindMeHouse</title>
   <link rel="stylesheet" href="styles.css" />
   <style>
+    .fab-post-request {
+      position: fixed;
+      right: 14px;
+      bottom: 78px;
+      z-index: 900;
+      border-radius: 999px;
+      padding: 11px 16px;
+      box-shadow: 0 8px 20px rgba(11, 37, 56, 0.24);
+      font-weight: 700;
+    }
+
+    .compact-card {
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+
+    .compact-card .request-card {
+      margin-bottom: 8px;
+      padding: 12px;
+    }
+
     .agent-modal-backdrop {
       position: fixed;
       inset: 0;
@@ -44,23 +65,23 @@
     </div>
   </header>
 
-  <main class="container">
+  <main class="container" style="padding-bottom:130px;">
     <div id="globalBanner" class="banner"></div>
 
-    <!-- 1. Browsable Request Cards (for Agents & Seekers) -->
-    <div class="card">
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+    <!-- 1. Compact Sourcing Briefs (1 card + Show all + collapsible composer) -->
+    <div class="card compact-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
         <div>
           <h2 class="section-title" style="margin-bottom:2px;">Active Sourcing Requests</h2>
-          <p class="muted">Agents can browse briefs and pitch directly, or post a new request.</p>
+          <p class="muted" style="margin:0;">1 featured brief shown • tap to expand</p>
         </div>
-        <div style="display:flex; align-items:center; gap:8px;">
-          <span class="badge badge-neutral" id="reqCardsCount">0 Briefs</span>
-          <button type="button" class="btn btn-primary btn-sm" id="toggleReqFormBtn" onclick="toggleReqForm()">+ Post Request</button>
+        <div style="display:flex; align-items:center; gap:6px;">
+          <span class="badge badge-neutral" id="reqCardsCount">0</span>
+          <button type="button" class="btn btn-outline btn-sm" id="toggleBriefsCollapseBtn" onclick="toggleBriefsSection()">Hide</button>
         </div>
       </div>
 
-      <form id="reqForm" style="display:none; margin-top:14px;" onsubmit="submitRequestBrief(event)">
+      <form id="reqForm" style="display:none; margin-top:12px;" onsubmit="submitRequestBrief(event)">
         <div class="grid-2">
           <div>
             <label for="reqIntent">Intent</label>
@@ -111,26 +132,37 @@
         <label for="reqNotes">Details &amp; Notes</label>
         <textarea id="reqNotes" placeholder="Rooms, water, access road, visibility..."></textarea>
 
-        <div style="margin-top:12px;">
+        <div style="margin-top:10px; display:flex; gap:8px;">
           <button type="submit" class="btn btn-primary btn-full">Publish Request Card</button>
+          <button type="button" class="btn btn-outline" onclick="toggleReqForm(false)">Cancel</button>
         </div>
       </form>
 
-      <div id="requestCardsBox" style="margin-top:14px;"></div>
+      <div id="briefsBody" style="margin-top:10px;">
+        <div id="requestCardsBox"></div>
+        <div id="briefsToggleWrap" style="margin-top:8px; display:none;">
+          <button type="button" class="btn btn-outline btn-full btn-sm" id="toggleBriefsBtn" onclick="toggleShowAllBriefs()"></button>
+        </div>
+      </div>
     </div>
 
-    <!-- 2. Verified Agents Directory -->
-    <div class="card">
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+    <!-- 2. Verified Agents (first card visible above the fold) -->
+    <div class="card compact-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
         <div>
           <h2 class="section-title" style="margin-bottom:2px;">Verified Agents</h2>
-          <p class="muted">Pick an agent to send your budget and requirements directly.</p>
+          <p class="muted" style="margin:0;">Direct message with your budget &amp; house type.</p>
         </div>
         <span class="badge badge-neutral" id="agentsCount">Loading...</span>
       </div>
       <div id="agentsBox"></div>
     </div>
   </main>
+
+  <!-- Corner Post Request Button -->
+  <button type="button" class="btn btn-primary fab-post-request" id="fabPostRequest" onclick="openReqForm()">
+    + Post Request
+  </button>
 
   <!-- Direct Agent Inquiry Modal -->
   <div class="agent-modal-backdrop" id="agentModalBackdrop" aria-hidden="true">
@@ -202,17 +234,36 @@
     let briefs = loadBriefs();
     let agents = [];
     let selectedAgent = null;
+    let showAllBriefs = false;
+    let briefsCollapsed = false;
 
     const backdrop = document.getElementById('agentModalBackdrop');
     document.getElementById('closeAgentModalBtn').addEventListener('click', closeAgentModal);
     backdrop.addEventListener('click', (e) => { if (e.target === backdrop) closeAgentModal(); });
 
-    function toggleReqForm() {
+    function toggleBriefsSection() {
+      briefsCollapsed = !briefsCollapsed;
+      document.getElementById('briefsBody').style.display = briefsCollapsed ? 'none' : 'block';
+      document.getElementById('toggleBriefsCollapseBtn').textContent = briefsCollapsed ? 'Expand' : 'Hide';
+    }
+
+    function openReqForm() {
+      briefsCollapsed = false;
+      document.getElementById('briefsBody').style.display = 'block';
+      document.getElementById('toggleBriefsCollapseBtn').textContent = 'Hide';
+      toggleReqForm(true);
+      document.getElementById('reqForm').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function toggleReqForm(forceOpen) {
       const form = document.getElementById('reqForm');
-      const btn = document.getElementById('toggleReqFormBtn');
-      const opening = form.style.display === 'none';
-      form.style.display = opening ? 'block' : 'none';
-      btn.textContent = opening ? 'Hide Form' : '+ Post Request';
+      const shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : form.style.display === 'none';
+      form.style.display = shouldOpen ? 'block' : 'none';
+    }
+
+    function toggleShowAllBriefs() {
+      showAllBriefs = !showAllBriefs;
+      renderBriefs();
     }
 
     function loadBriefs() {
@@ -229,14 +280,22 @@
 
     function renderBriefs() {
       const box = document.getElementById('requestCardsBox');
-      document.getElementById('reqCardsCount').textContent = `${briefs.length} Brief${briefs.length === 1 ? '' : 's'}`;
+      const toggleWrap = document.getElementById('briefsToggleWrap');
+      const toggleBtn = document.getElementById('toggleBriefsBtn');
+      document.getElementById('reqCardsCount').textContent = `${briefs.length}`;
 
       if (!briefs.length) {
-        box.innerHTML = `<p class="muted">No open briefs yet. Tap <strong>+ Post Request</strong> or message a verified agent below to create one.</p>`;
+        box.innerHTML = `<p class="muted" style="margin:0;">No open briefs yet. Tap <strong>+ Post Request</strong> in the corner or message an agent below.</p>`;
+        toggleWrap.style.display = 'none';
         return;
       }
 
-      box.innerHTML = briefs.map((b, i) => {
+      const limit = 1;
+      const hasMore = briefs.length > limit;
+      const visibleBriefs = showAllBriefs ? briefs : briefs.slice(0, limit);
+
+      box.innerHTML = visibleBriefs.map((b) => {
+        const realIndex = briefs.indexOf(b);
         const budgetText = Number(b.budget || 0) > 0
           ? `${FMH.formatPrice(b.budget)} max`
           : 'Flexible budget';
@@ -265,15 +324,22 @@
               </div>
             </div>
 
-            ${b.notes ? `<p class="muted" style="margin-bottom:10px;">${FMH.escapeHtml(b.notes)}</p>` : ''}
+            ${b.notes ? `<p class="muted" style="margin-bottom:8px;">${FMH.escapeHtml(b.notes)}</p>` : ''}
 
             <div class="card-actions">
-              <button type="button" class="btn btn-primary btn-sm" onclick="pitchBrief(${i})">Message / Pitch</button>
+              <button type="button" class="btn btn-primary btn-sm" onclick="pitchBrief(${realIndex})">Message / Pitch</button>
               ${b.phone ? `<a class="btn btn-outline btn-sm" href="tel:${FMH.escapeHtml(b.phone)}">Call ${FMH.escapeHtml(b.phone)}</a>` : ''}
             </div>
           </article>
         `;
       }).join('');
+
+      if (hasMore) {
+        toggleWrap.style.display = 'block';
+        toggleBtn.textContent = showAllBriefs ? 'Show 1 card' : `Show all (${briefs.length})`;
+      } else {
+        toggleWrap.style.display = 'none';
+      }
     }
 
     async function submitRequestBrief(e) {
@@ -298,7 +364,7 @@
       FMH.post({ action: 'submitRequest', ...brief }).catch(() => {});
 
       e.target.reset();
-      toggleReqForm();
+      toggleReqForm(false);
       FMH.showBanner('Your request card is now live for agents.');
     }
 
@@ -338,7 +404,7 @@
       document.getElementById('agentsCount').textContent = `${agents.length} Agent${agents.length === 1 ? '' : 's'}`;
 
       if (!agents.length) {
-        box.innerHTML = `<p class="muted">No verified agents available right now.</p>`;
+        box.innerHTML = `<p class="muted" style="margin:0;">No verified agents available right now.</p>`;
         return;
       }
 
@@ -353,7 +419,7 @@
               </div>
               <span class="badge badge-verified">${FMH.escapeHtml(a.badgeLabel || 'Verified')}</span>
             </div>
-            <div class="card-actions" style="margin-top:10px;">
+            <div class="card-actions" style="margin-top:8px;">
               ${isSelf
                 ? `<span class="muted">Your agent profile</span>`
                 : `<button type="button" class="btn btn-primary btn-sm" onclick="openAgentModal(${idx})">Message</button>`}
