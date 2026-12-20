@@ -60,18 +60,31 @@ const FMH = {
     if (sw) sw.setAttribute('aria-checked', String(isDark));
     if (lbl) lbl.textContent = isDark ? 'Dark Mode' : 'Light Mode';
     if (icon) icon.textContent = isDark ? '🌙' : '☀️';
+
+    document.querySelectorAll('[data-theme-toggle]').forEach(btn => {
+      btn.textContent = isDark ? '☀️' : '🌙';
+      btn.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+      btn.setAttribute('title', isDark ? 'Light mode' : 'Dark mode');
+      btn.setAttribute('aria-pressed', String(isDark));
+    });
+  },
+
+  applyTheme(theme) {
+    const resolved = theme === 'dark' ? 'dark' : 'light';
+    if (resolved === 'dark') {
+      document.documentElement.setAttribute('data-theme', 'dark');
+    } else {
+      document.documentElement.removeAttribute('data-theme');
+    }
+    try {
+      localStorage.setItem('fmh_theme', resolved);
+    } catch (e) {}
+    this.syncThemeSwitch();
   },
 
   toggleTheme() {
     const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-    if (isDark) {
-      document.documentElement.removeAttribute('data-theme');
-      localStorage.setItem('fmh_theme', 'light');
-    } else {
-      document.documentElement.setAttribute('data-theme', 'dark');
-      localStorage.setItem('fmh_theme', 'dark');
-    }
-    this.syncThemeSwitch();
+    this.applyTheme(isDark ? 'light' : 'dark');
   },
 
   showBanner(msg, isError = false) {
@@ -83,6 +96,16 @@ const FMH = {
   },
 
   initHeaderAndNav(activeTab) {
+    const topActions = document.querySelector('.topbar .top-actions');
+    if (topActions && !topActions.querySelector('[data-theme-toggle]')) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'icon-btn theme-toggle-btn';
+      btn.setAttribute('data-theme-toggle', 'true');
+      btn.addEventListener('click', () => this.toggleTheme());
+      topActions.prepend(btn);
+    }
+
     document.querySelectorAll('.nav-link').forEach(a => {
       a.classList.toggle('active', a.dataset.tab === activeTab);
     });
@@ -110,63 +133,15 @@ const FMH = {
     }
   }
 };
+
 (function () {
   const THEME_KEY = 'fmh_theme';
+  let savedTheme = null;
+  try {
+    const val = localStorage.getItem(THEME_KEY);
+    if (val === 'dark' || val === 'light') savedTheme = val;
+  } catch (e) {}
 
-  function getPreferredTheme() {
-    try {
-      const saved = localStorage.getItem(THEME_KEY);
-      if (saved === 'dark' || saved === 'light') return saved;
-    } catch (e) {}
-    return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
-      ? 'dark'
-      : 'light';
-  }
-
-  function applyTheme(theme) {
-    const resolved = theme === 'dark' ? 'dark' : 'light';
-    document.documentElement.setAttribute('data-theme', resolved);
-    try {
-      localStorage.setItem(THEME_KEY, resolved);
-    } catch (e) {}
-
-    document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
-      const isDark = resolved === 'dark';
-      btn.textContent = isDark ? '☀️' : '🌙';
-      btn.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
-      btn.setAttribute('title', isDark ? 'Light mode' : 'Dark mode');
-      btn.setAttribute('aria-pressed', String(isDark));
-    });
-  }
-
-  function toggleTheme() {
-    const current = document.documentElement.getAttribute('data-theme') || getPreferredTheme();
-    applyTheme(current === 'dark' ? 'light' : 'dark');
-  }
-
-  // Apply as early as possible when app.js loads
-  applyTheme(getPreferredTheme());
-
-  window.FMH = window.FMH || {};
-  window.FMH.applyTheme = applyTheme;
-  window.FMH.toggleTheme = toggleTheme;
-
-  const originalInit = window.FMH.initHeaderAndNav;
-  window.FMH.initHeaderAndNav = function (activeTab) {
-    if (typeof originalInit === 'function') {
-      originalInit.call(window.FMH, activeTab);
-    }
-
-    const topActions = document.querySelector('.topbar .top-actions');
-    if (topActions && !topActions.querySelector('[data-theme-toggle]')) {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'theme-toggle-btn';
-      btn.setAttribute('data-theme-toggle', 'true');
-      btn.addEventListener('click', toggleTheme);
-      topActions.prepend(btn);
-    }
-
-    applyTheme(getPreferredTheme());
-  };
+  const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  FMH.applyTheme(savedTheme || (prefersDark ? 'dark' : 'light'));
 })();
