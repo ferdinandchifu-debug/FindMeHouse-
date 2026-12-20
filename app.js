@@ -52,41 +52,6 @@ const FMH = {
     }[s]));
   },
 
-  syncThemeSwitch() {
-    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-    const sw = document.getElementById('themeSwitch');
-    const lbl = document.getElementById('themeSwitchLabel');
-    const icon = document.getElementById('themeSwitchIcon');
-    if (sw) sw.setAttribute('aria-checked', String(isDark));
-    if (lbl) lbl.textContent = isDark ? 'Dark Mode' : 'Light Mode';
-    if (icon) icon.textContent = isDark ? '🌙' : '☀️';
-
-    document.querySelectorAll('[data-theme-toggle]').forEach(btn => {
-      btn.textContent = isDark ? '☀️' : '🌙';
-      btn.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
-      btn.setAttribute('title', isDark ? 'Light mode' : 'Dark mode');
-      btn.setAttribute('aria-pressed', String(isDark));
-    });
-  },
-
-  applyTheme(theme) {
-    const resolved = theme === 'dark' ? 'dark' : 'light';
-    if (resolved === 'dark') {
-      document.documentElement.setAttribute('data-theme', 'dark');
-    } else {
-      document.documentElement.removeAttribute('data-theme');
-    }
-    try {
-      localStorage.setItem('fmh_theme', resolved);
-    } catch (e) {}
-    this.syncThemeSwitch();
-  },
-
-  toggleTheme() {
-    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-    this.applyTheme(isDark ? 'light' : 'dark');
-  },
-
   showBanner(msg, isError = false) {
     const el = document.getElementById('globalBanner');
     if (!el) return;
@@ -96,26 +61,14 @@ const FMH = {
   },
 
   initHeaderAndNav(activeTab) {
-    const topActions = document.querySelector('.topbar .top-actions');
-    if (topActions && !topActions.querySelector('[data-theme-toggle]')) {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'icon-btn theme-toggle-btn';
-      btn.setAttribute('data-theme-toggle', 'true');
-      btn.addEventListener('click', () => this.toggleTheme());
-      topActions.prepend(btn);
-    }
-
     document.querySelectorAll('.nav-link').forEach(a => {
       a.classList.toggle('active', a.dataset.tab === activeTab);
     });
 
-    this.syncThemeSwitch();
-
     const user = this.getUser();
     const authBtn = document.getElementById('headerAuthBtn');
     if (authBtn) {
-      authBtn.textContent = user && user.fullName ? String(user.fullName).split(' ')[0] : 'Account';
+      authBtn.textContent = user ? user.fullName.split(' ')[0] : 'Account';
     }
 
     const savedBadge = document.getElementById('savedCountBadge');
@@ -133,15 +86,3 @@ const FMH = {
     }
   }
 };
-
-(function () {
-  const THEME_KEY = 'fmh_theme';
-  let savedTheme = null;
-  try {
-    const val = localStorage.getItem(THEME_KEY);
-    if (val === 'dark' || val === 'light') savedTheme = val;
-  } catch (e) {}
-
-  const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-  FMH.applyTheme(savedTheme || (prefersDark ? 'dark' : 'light'));
-})();
