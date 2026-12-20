@@ -1228,3 +1228,38 @@ html[data-theme="dark"] textarea {
   font-size: 0.95rem;
   cursor: pointer;
 }
+[data-theme="dark"] .filter-chip-check {
+  background: #132534;
+  color: #f1f5f9;
+  border-color: #233b4d;
+}
+
+[data-theme="dark"] .listing-title-clean {
+  color: #f1f5f9;
+}
+
+[data-theme="dark"] .media-badge-location {
+  background: rgba(14, 29, 41, 0.94);
+  color: #f1f5f9;
+}
+
+[data-theme="dark"] .compact-topbar .hero-search-pill {
+  background: #132534;
+  border: 1px solid #233b4d;
+}
+
+[data-theme="dark"] .compact-topbar .hero-search-pill input {
+  color: #f1f5f9;
+}
+
+/* Keep bottom nav labels crisp and non-overlapping */
+.bottom-nav .nav-link {
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.bottom-nav .nav-link[data-tab="post"] {
+  position: relative;
+  z-index: 2;
+}
+
