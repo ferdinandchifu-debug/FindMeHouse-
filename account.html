@@ -90,8 +90,8 @@
         <label for="regPhone">Phone / WhatsApp Number *</label>
         <input type="tel" id="regPhone" required placeholder="0803..." />
 
-        <label for="regEmail">Email Address</label>
-        <input type="email" id="regEmail" placeholder="you@example.com" />
+        <label for="regEmail">Email Address *</label>
+        <input type="email" id="regEmail" required autocomplete="email" placeholder="you@example.com" />
 
         <label for="regPass">Password *</label>
         <input type="password" id="regPass" required placeholder="Create a password" />
@@ -113,6 +113,38 @@
 
         <div style="margin-top:14px;">
           <button type="submit" class="btn btn-navy btn-full">Log In</button>
+        </div>
+
+        <button type="button" class="btn btn-outline btn-sm" style="margin-top:10px;" onclick="toggleForgotPasswordPanel()">
+          Forgot password?
+        </button>
+
+        <div id="forgotPasswordPanel" class="card" style="display:none; margin-top:12px;">
+          <h3 class="section-title" style="font-size:1.05rem;">Reset Password</h3>
+          <p class="muted">Enter your account email to receive a 6-digit code (check Spam/Junk if needed).</p>
+
+          <div id="resetStep1">
+            <label for="resetEmail">Email Address</label>
+            <input type="email" id="resetEmail" autocomplete="email" placeholder="you@example.com" />
+            <button type="button" id="sendResetCodeBtn" class="btn btn-primary btn-full" style="margin-top:12px;" onclick="submitResetRequest()">
+              Send Reset Code
+            </button>
+          </div>
+
+          <div id="resetStep2" style="display:none; margin-top:12px;">
+            <label for="resetCode">6-Digit Code</label>
+            <input type="text" id="resetCode" inputmode="numeric" maxlength="6" placeholder="123456" />
+
+            <label for="resetNewPassword" style="margin-top:8px;">New Password</label>
+            <input type="password" id="resetNewPassword" autocomplete="new-password" placeholder="At least 8 characters" />
+
+            <label for="resetConfirmPassword" style="margin-top:8px;">Confirm New Password</label>
+            <input type="password" id="resetConfirmPassword" autocomplete="new-password" placeholder="Re-enter new password" />
+
+            <button type="button" id="confirmResetBtn" class="btn btn-primary btn-full" style="margin-top:12px;" onclick="submitResetConfirm()">
+              Update Password
+            </button>
+          </div>
         </div>
       </form>
     </div>
@@ -148,14 +180,100 @@
       document.getElementById('loginForm').style.display = mode === 'login' ? 'block' : 'none';
     }
 
+    function toggleForgotPasswordPanel() {
+      const panel = document.getElementById('forgotPasswordPanel');
+      if (!panel) return;
+      const opening = panel.style.display === 'none';
+      panel.style.display = opening ? 'block' : 'none';
+      if (opening) {
+        const loginId = (document.getElementById('loginId')?.value || '').trim();
+        const resetEmail = document.getElementById('resetEmail');
+        if (resetEmail && loginId.includes('@')) {
+          resetEmail.value = loginId.toLowerCase();
+        }
+      }
+    }
+
+    async function submitResetRequest() {
+      const emailInput = document.getElementById('resetEmail');
+      const btn = document.getElementById('sendResetCodeBtn');
+      const email = (emailInput?.value || '').trim().toLowerCase();
+
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        FMH.showBanner('Please enter a valid email address.', true);
+        return;
+      }
+
+      btn.disabled = true;
+      try {
+        const res = await FMH.requestPasswordReset(email);
+        FMH.showBanner(res.message || 'If an account matches that email, a reset code has been sent.', res.status !== 'success');
+        if (res.status === 'success') {
+          document.getElementById('resetStep2').style.display = 'block';
+        }
+      } catch (err) {
+        FMH.showBanner('Could not send reset code. Try again.', true);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function submitResetConfirm() {
+      const email = (document.getElementById('resetEmail')?.value || '').trim().toLowerCase();
+      const code = (document.getElementById('resetCode')?.value || '').trim();
+      const newPassword = document.getElementById('resetNewPassword')?.value || '';
+      const confirmPassword = document.getElementById('resetConfirmPassword')?.value || '';
+      const btn = document.getElementById('confirmResetBtn');
+
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        FMH.showBanner('Please enter a valid email address.', true);
+        return;
+      }
+      if (!/^\d{6}$/.test(code)) {
+        FMH.showBanner('Enter the 6-digit code from your email.', true);
+        return;
+      }
+      if (newPassword.length < 8) {
+        FMH.showBanner('New password must be at least 8 characters.', true);
+        return;
+      }
+      if (newPassword !== confirmPassword) {
+        FMH.showBanner('Passwords do not match.', true);
+        return;
+      }
+
+      btn.disabled = true;
+      try {
+        const res = await FMH.confirmPasswordReset({ email, code, newPassword });
+        FMH.showBanner(res.message || 'Password updated.', res.status !== 'success');
+        if (res.status === 'success') {
+          document.getElementById('resetCode').value = '';
+          document.getElementById('resetNewPassword').value = '';
+          document.getElementById('resetConfirmPassword').value = '';
+          document.getElementById('resetStep2').style.display = 'none';
+          document.getElementById('forgotPasswordPanel').style.display = 'none';
+        }
+      } catch (err) {
+        FMH.showBanner('Unable to update password. Try again.', true);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
     async function doSignup(e) {
       e.preventDefault();
+      const email = document.getElementById('regEmail').value.trim().toLowerCase();
+      if (!email) {
+        FMH.showBanner('Email address is required.', true);
+        return;
+      }
+
       const res = await FMH.post({
         action: 'register',
         role: document.getElementById('regRole').value,
         fullName: document.getElementById('regName').value.trim(),
         phone: document.getElementById('regPhone').value.trim(),
-        email: document.getElementById('regEmail').value.trim(),
+        email: email,
         password: document.getElementById('regPass').value
       });
 
@@ -230,7 +348,7 @@
       }
     }
 
-        function payAndSubmitVerification(e) {
+    function payAndSubmitVerification(e) {
       e.preventDefault();
       if (!user) return;
 
