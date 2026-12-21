@@ -1164,3 +1164,12 @@ textarea {
     font-size: 1.08rem;
   }
 }
+.topbar-inner .brand {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.topbar-inner .top-actions {
+  flex-shrink: 0;
+}
+
