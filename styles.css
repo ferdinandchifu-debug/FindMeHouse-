@@ -1172,4 +1172,44 @@ textarea {
 .topbar-inner .top-actions {
   flex-shrink: 0;
 }
+html,
+body {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+.topbar-inner .brand > :last-child {
+  min-width: 0;
+}
+
+.topbar-inner .brand-sub {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  line-height: 1.2;
+}
+
+.topbar-inner .top-actions {
+  gap: 5px;
+}
+
+.topbar-inner #headerAuthBtn,
+.topbar-inner .header-auth-pill {
+  max-width: 76px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.compact-topbar .mode-pill-mini .mode-pill-thumb {
+  background: #ffffff;
+  color: #0c2b4e;
+}
+
+[data-theme="dark"] .compact-topbar .mode-pill-mini .mode-pill-thumb {
+  background: #0f172a;
+  color: #f8fafc;
+}
 
