@@ -83,6 +83,24 @@ const FMH = {
   },
 
   initHeaderAndNav(activeTab) {
+        const topActions = document.querySelector('.topbar .top-actions');
+    if (topActions && !document.getElementById('themeSwitch')) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.id = 'themeSwitch';
+      btn.className = 'mode-pill-switch mode-pill-mini';
+      btn.setAttribute('role', 'switch');
+      btn.setAttribute('aria-checked', 'false');
+      btn.setAttribute('aria-label', 'Toggle dark mode');
+      btn.setAttribute('title', 'Toggle dark mode');
+      btn.innerHTML = '<span id="themeSwitchIcon" class="mode-pill-thumb">☀️</span>';
+      btn.addEventListener('click', () => this.toggleTheme());
+
+      const notifLink = topActions.querySelector('a[href="messages.html"]');
+      if (notifLink) topActions.insertBefore(btn, notifLink);
+      else topActions.prepend(btn);
+    }
+
     document.querySelectorAll('.nav-link').forEach(a => {
       a.classList.toggle('active', a.dataset.tab === activeTab);
     });
@@ -110,3 +128,9 @@ const FMH = {
     }
   }
 };
+try {
+  if (localStorage.getItem('fmh_theme') === 'dark') {
+    document.documentElement.setAttribute('data-theme', 'dark');
+  }
+} catch (e) {}
+
