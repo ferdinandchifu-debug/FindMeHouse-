@@ -17,6 +17,22 @@ const FMH = {
     return res.json();
   },
 
+  requestPasswordReset(email) {
+    return this.post({
+      action: 'requestPasswordReset',
+      email: String(email || '').trim().toLowerCase()
+    });
+  },
+
+  confirmPasswordReset({ email, code, newPassword }) {
+    return this.post({
+      action: 'confirmPasswordReset',
+      email: String(email || '').trim().toLowerCase(),
+      code: String(code || '').trim(),
+      newPassword
+    });
+  },
+
   getUser() {
     try {
       return JSON.parse(localStorage.getItem('fmh_user') || 'null');
