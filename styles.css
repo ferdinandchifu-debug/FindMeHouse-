@@ -1208,6 +1208,34 @@ body {
   color: #0c2b4e;
 }
 
+.topbar-inner {
+  gap: 8px;
+}
+
+.topbar-inner .brand {
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+}
+
+.topbar-inner .brand > :last-child {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.topbar-inner .brand-title {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.topbar-inner .top-actions {
+  flex: 0 0 auto;
+  gap: 6px;
+  margin-left: 4px;
+}
+
+
 [data-theme="dark"] .compact-topbar .mode-pill-mini .mode-pill-thumb {
   background: #0f172a;
   color: #f8fafc;
