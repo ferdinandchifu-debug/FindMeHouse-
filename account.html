@@ -6,6 +6,50 @@
   <title>Account &amp; Profile — FindMeHouse</title>
   <link rel="stylesheet" href="styles.css" />
   <script src="https://js.paystack.co/v1/inline.js"></script>
+  <style>
+    .pw-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .pw-wrap input {
+      width: 100%;
+      padding-right: 58px;
+    }
+
+    .pw-toggle {
+      position: absolute;
+      right: 8px;
+      background: transparent;
+      border: 0;
+      color: inherit;
+      opacity: 0.75;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 6px 8px;
+      cursor: pointer;
+    }
+
+    .pw-toggle:hover,
+    .pw-toggle:focus-visible {
+      opacity: 1;
+    }
+
+    .resend-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .resend-btn[disabled] {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+  </style>
 </head>
 <body>
   <header class="topbar">
@@ -94,7 +138,10 @@
         <input type="email" id="regEmail" required autocomplete="email" placeholder="you@example.com" />
 
         <label for="regPass">Password *</label>
-        <input type="password" id="regPass" required placeholder="Create a password" />
+        <div class="pw-wrap">
+          <input type="password" id="regPass" required placeholder="Create a password" />
+          <button type="button" class="pw-toggle" data-pw-toggle="regPass" aria-label="Show password">Show</button>
+        </div>
 
         <div style="margin-top:14px;">
           <button type="submit" class="btn btn-primary btn-full">Create Account</button>
@@ -109,7 +156,10 @@
         <input type="text" id="loginId" required placeholder="0803... or you@example.com" />
 
         <label for="loginPass">Password *</label>
-        <input type="password" id="loginPass" required placeholder="Your password" />
+        <div class="pw-wrap">
+          <input type="password" id="loginPass" required placeholder="Your password" />
+          <button type="button" class="pw-toggle" data-pw-toggle="loginPass" aria-label="Show password">Show</button>
+        </div>
 
         <div style="margin-top:14px;">
           <button type="submit" class="btn btn-navy btn-full">Log In</button>
@@ -136,10 +186,23 @@
             <input type="text" id="resetCode" inputmode="numeric" maxlength="6" placeholder="123456" />
 
             <label for="resetNewPassword" style="margin-top:8px;">New Password</label>
-            <input type="password" id="resetNewPassword" autocomplete="new-password" placeholder="At least 8 characters" />
+            <div class="pw-wrap">
+              <input type="password" id="resetNewPassword" autocomplete="new-password" placeholder="At least 8 characters" />
+              <button type="button" class="pw-toggle" data-pw-toggle="resetNewPassword" aria-label="Show password">Show</button>
+            </div>
 
             <label for="resetConfirmPassword" style="margin-top:8px;">Confirm New Password</label>
-            <input type="password" id="resetConfirmPassword" autocomplete="new-password" placeholder="Re-enter new password" />
+            <div class="pw-wrap">
+              <input type="password" id="resetConfirmPassword" autocomplete="new-password" placeholder="Re-enter new password" />
+              <button type="button" class="pw-toggle" data-pw-toggle="resetConfirmPassword" aria-label="Show password">Show</button>
+            </div>
+
+            <div class="resend-row">
+              <span class="muted" id="resetCooldownText" aria-live="polite"></span>
+              <button type="button" id="resendCodeBtn" class="btn btn-outline btn-sm resend-btn" disabled onclick="submitResetRequest(true)">
+                Resend Code
+              </button>
+            </div>
 
             <button type="button" id="confirmResetBtn" class="btn btn-primary btn-full" style="margin-top:12px;" onclick="submitResetConfirm()">
               Update Password
@@ -167,11 +230,67 @@
   <script src="app.js"></script>
   <script>
     const PAYSTACK_PUBLIC_KEY = 'pk_live_a6c53259f28924f94e67ed471e440859a9ddc12c';
+    const RESET_COOLDOWN_SECONDS = 60;
     let currentVerifyFee = 5000;
     let user = FMH.getUser();
+    let resetTimerId = null;
+    let resetRemaining = 0;
 
     FMH.initHeaderAndNav('profile');
+    initPasswordToggles();
+    renderResetCooldown();
     renderProfileState();
+
+    function initPasswordToggles() {
+      document.querySelectorAll('[data-pw-toggle]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const input = document.getElementById(btn.getAttribute('data-pw-toggle'));
+          if (!input) return;
+          const showing = input.type === 'text';
+          input.type = showing ? 'password' : 'text';
+          btn.textContent = showing ? 'Show' : 'Hide';
+          btn.setAttribute('aria-label', showing ? 'Show password' : 'Hide password');
+        });
+      });
+    }
+
+    function resetPasswordVisibility() {
+      document.querySelectorAll('[data-pw-toggle]').forEach((btn) => {
+        const input = document.getElementById(btn.getAttribute('data-pw-toggle'));
+        if (input) input.type = 'password';
+        btn.textContent = 'Show';
+        btn.setAttribute('aria-label', 'Show password');
+      });
+    }
+
+    function renderResetCooldown() {
+      const btn = document.getElementById('resendCodeBtn');
+      const label = document.getElementById('resetCooldownText');
+      if (!btn || !label) return;
+      if (resetRemaining > 0) {
+        btn.disabled = true;
+        label.textContent = `Resend available in ${resetRemaining}s`;
+      } else {
+        btn.disabled = false;
+        label.textContent = 'Didn’t receive the code?';
+      }
+    }
+
+    function startResetCooldown(seconds = RESET_COOLDOWN_SECONDS) {
+      resetRemaining = seconds;
+      clearInterval(resetTimerId);
+      renderResetCooldown();
+
+      resetTimerId = setInterval(() => {
+        resetRemaining -= 1;
+        if (resetRemaining <= 0) {
+          resetRemaining = 0;
+          clearInterval(resetTimerId);
+          resetTimerId = null;
+        }
+        renderResetCooldown();
+      }, 1000);
+    }
 
     function setMode(mode) {
       document.getElementById('btnShowSignup').classList.toggle('active', mode === 'signup');
@@ -194,9 +313,12 @@
       }
     }
 
-    async function submitResetRequest() {
+    async function submitResetRequest(isResend = false) {
+      if (isResend && resetRemaining > 0) return;
+
       const emailInput = document.getElementById('resetEmail');
-      const btn = document.getElementById('sendResetCodeBtn');
+      const sendBtn = document.getElementById('sendResetCodeBtn');
+      const resendBtn = document.getElementById('resendCodeBtn');
       const email = (emailInput?.value || '').trim().toLowerCase();
 
       if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
@@ -204,17 +326,27 @@
         return;
       }
 
-      btn.disabled = true;
+      if (sendBtn) sendBtn.disabled = true;
+      if (resendBtn) resendBtn.disabled = true;
+
       try {
         const res = await FMH.requestPasswordReset(email);
-        FMH.showBanner(res.message || 'If an account matches that email, a reset code has been sent.', res.status !== 'success');
-        if (res.status === 'success') {
+        const ok = res && res.status === 'success';
+        FMH.showBanner(
+          (res && res.message) || (ok ? 'Reset code sent.' : 'Could not send reset code.'),
+          !ok
+        );
+        if (ok) {
           document.getElementById('resetStep2').style.display = 'block';
+          startResetCooldown(RESET_COOLDOWN_SECONDS);
+        } else {
+          renderResetCooldown();
         }
       } catch (err) {
         FMH.showBanner('Could not send reset code. Try again.', true);
+        renderResetCooldown();
       } finally {
-        btn.disabled = false;
+        if (sendBtn) sendBtn.disabled = false;
       }
     }
 
@@ -252,6 +384,11 @@
           document.getElementById('resetConfirmPassword').value = '';
           document.getElementById('resetStep2').style.display = 'none';
           document.getElementById('forgotPasswordPanel').style.display = 'none';
+          clearInterval(resetTimerId);
+          resetTimerId = null;
+          resetRemaining = 0;
+          renderResetCooldown();
+          resetPasswordVisibility();
         }
       } catch (err) {
         FMH.showBanner('Unable to update password. Try again.', true);
@@ -310,6 +447,7 @@
     function logout() {
       user = null;
       FMH.setUser(null);
+      resetPasswordVisibility();
       FMH.initHeaderAndNav('profile');
       renderProfileState();
       FMH.showBanner('Logged out.');
