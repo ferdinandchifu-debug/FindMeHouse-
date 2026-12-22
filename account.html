@@ -49,6 +49,21 @@
       opacity: 0.55;
       cursor: not-allowed;
     }
+
+    .recovery-box {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid #f59e0b;
+      background: rgba(245, 158, 11, 0.12);
+    }
+
+    .recovery-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
   </style>
 </head>
 <body>
@@ -66,7 +81,7 @@
   </header>
 
   <main class="container">
-    <div id="globalBanner" class="banner"></div>
+    <div id="globalBanner" class="banner" role="alert" aria-live="polite"></div>
 
     <!-- Profile Summary (When Logged In) -->
     <div class="card" id="profileCard" style="display:none;">
@@ -80,7 +95,21 @@
         <div class="stat-box"><div class="stat-num" id="pChats">0</div><div class="stat-label">Chats</div></div>
       </div>
 
-      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <!-- Pending Verification Recovery Banner -->
+      <div id="pendingVerificationBox" class="recovery-box" style="display:none;">
+        <strong>Payment received, verification still needs saving</strong>
+        <p class="muted" id="pendingVerificationMeta" style="margin-top:4px;"></p>
+        <div class="recovery-actions">
+          <button type="button" class="btn btn-primary btn-sm" id="btnRetryVerification" onclick="retryPendingVerification()">
+            Retry Verification Save
+          </button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="clearPendingVerification()">
+            Dismiss
+          </button>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
         <button type="button" class="btn btn-outline btn-sm" onclick="logout()">Log Out</button>
         <button type="button" class="btn btn-primary btn-sm" id="btnApplyVerify" onclick="toggleVerifyForm()" style="display:none;">Apply for Verification</button>
       </div>
@@ -103,7 +132,7 @@
 
         <div style="margin-top:12px; display:flex; gap:8px;">
           <button type="submit" class="btn btn-primary btn-sm" id="btnSubmitVerify">Pay &amp; Submit Verification</button>
-          <button type="button" class="btn btn-outline btn-sm" onclick="toggleVerifyForm(false)">Cancel</button>
+          <button type="button" class="btn btn-outline btn-sm" id="btnCancelVerify" onclick="toggleVerifyForm(false)">Cancel</button>
         </div>
       </form>
     </div>
@@ -144,7 +173,7 @@
         </div>
 
         <div style="margin-top:14px;">
-          <button type="submit" class="btn btn-primary btn-full">Create Account</button>
+          <button type="submit" id="btnSignupSubmit" class="btn btn-primary btn-full">Create Account</button>
         </div>
       </form>
 
@@ -162,7 +191,7 @@
         </div>
 
         <div style="margin-top:14px;">
-          <button type="submit" class="btn btn-navy btn-full">Log In</button>
+          <button type="submit" id="btnLoginSubmit" class="btn btn-navy btn-full">Log In</button>
         </div>
 
         <button type="button" class="btn btn-outline btn-sm" style="margin-top:10px;" onclick="toggleForgotPasswordPanel()">
@@ -231,15 +260,25 @@
   <script>
     const PAYSTACK_PUBLIC_KEY = 'pk_live_a6c53259f28924f94e67ed471e440859a9ddc12c';
     const RESET_COOLDOWN_SECONDS = 60;
+    const PENDING_VERIF_KEY = 'fmh_pending_verification_v1';
+    const RESET_COOLDOWN_KEY = 'fmh_reset_cooldown_until_v1';
+
     let currentVerifyFee = 5000;
     let user = FMH.getUser();
     let resetTimerId = null;
-    let resetRemaining = 0;
+    let isVerificationInFlight = false;
 
     FMH.initHeaderAndNav('profile');
     initPasswordToggles();
-    renderResetCooldown();
+    syncResetCooldown();
     renderProfileState();
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) {
+        syncResetCooldown();
+        renderPendingVerificationBox();
+      }
+    });
 
     function initPasswordToggles() {
       document.querySelectorAll('[data-pw-toggle]').forEach((btn) => {
@@ -263,33 +302,52 @@
       });
     }
 
-    function renderResetCooldown() {
+    function getRemainingCooldownSeconds() {
+      const until = Number(sessionStorage.getItem(RESET_COOLDOWN_KEY) || 0);
+      if (!until) return 0;
+      const rem = Math.ceil((until - Date.now()) / 1000);
+      if (rem <= 0) {
+        sessionStorage.removeItem(RESET_COOLDOWN_KEY);
+        return 0;
+      }
+      return rem;
+    }
+
+    function renderResetCooldown(remaining) {
       const btn = document.getElementById('resendCodeBtn');
       const label = document.getElementById('resetCooldownText');
       if (!btn || !label) return;
-      if (resetRemaining > 0) {
+      if (remaining > 0) {
         btn.disabled = true;
-        label.textContent = `Resend available in ${resetRemaining}s`;
+        label.textContent = `Resend available in ${remaining}s`;
       } else {
         btn.disabled = false;
         label.textContent = 'Didn’t receive the code?';
       }
     }
 
-    function startResetCooldown(seconds = RESET_COOLDOWN_SECONDS) {
-      resetRemaining = seconds;
+    function syncResetCooldown() {
       clearInterval(resetTimerId);
-      renderResetCooldown();
+      resetTimerId = null;
 
-      resetTimerId = setInterval(() => {
-        resetRemaining -= 1;
-        if (resetRemaining <= 0) {
-          resetRemaining = 0;
-          clearInterval(resetTimerId);
-          resetTimerId = null;
-        }
-        renderResetCooldown();
-      }, 1000);
+      const remaining = getRemainingCooldownSeconds();
+      renderResetCooldown(remaining);
+
+      if (remaining > 0) {
+        resetTimerId = setInterval(() => {
+          const nextRem = getRemainingCooldownSeconds();
+          renderResetCooldown(nextRem);
+          if (nextRem <= 0) {
+            clearInterval(resetTimerId);
+            resetTimerId = null;
+          }
+        }, 1000);
+      }
+    }
+
+    function startResetCooldown(seconds = RESET_COOLDOWN_SECONDS) {
+      sessionStorage.setItem(RESET_COOLDOWN_KEY, String(Date.now() + seconds * 1000));
+      syncResetCooldown();
     }
 
     function setMode(mode) {
@@ -310,11 +368,15 @@
         if (resetEmail && loginId.includes('@')) {
           resetEmail.value = loginId.toLowerCase();
         }
+        if (getRemainingCooldownSeconds() > 0) {
+          document.getElementById('resetStep2').style.display = 'block';
+          syncResetCooldown();
+        }
       }
     }
 
     async function submitResetRequest(isResend = false) {
-      if (isResend && resetRemaining > 0) return;
+      if (isResend && getRemainingCooldownSeconds() > 0) return;
 
       const emailInput = document.getElementById('resetEmail');
       const sendBtn = document.getElementById('sendResetCodeBtn');
@@ -331,7 +393,7 @@
 
       try {
         const res = await FMH.requestPasswordReset(email);
-        const ok = res && res.status === 'success';
+        const ok = Boolean(res && res.status === 'success');
         FMH.showBanner(
           (res && res.message) || (ok ? 'Reset code sent.' : 'Could not send reset code.'),
           !ok
@@ -340,11 +402,11 @@
           document.getElementById('resetStep2').style.display = 'block';
           startResetCooldown(RESET_COOLDOWN_SECONDS);
         } else {
-          renderResetCooldown();
+          syncResetCooldown();
         }
       } catch (err) {
         FMH.showBanner('Could not send reset code. Try again.', true);
-        renderResetCooldown();
+        syncResetCooldown();
       } finally {
         if (sendBtn) sendBtn.disabled = false;
       }
@@ -377,17 +439,16 @@
       btn.disabled = true;
       try {
         const res = await FMH.confirmPasswordReset({ email, code, newPassword });
-        FMH.showBanner(res.message || 'Password updated.', res.status !== 'success');
-        if (res.status === 'success') {
+        const ok = Boolean(res && res.status === 'success');
+        FMH.showBanner((res && res.message) || (ok ? 'Password updated.' : 'Could not update password.'), !ok);
+        if (ok) {
           document.getElementById('resetCode').value = '';
           document.getElementById('resetNewPassword').value = '';
           document.getElementById('resetConfirmPassword').value = '';
           document.getElementById('resetStep2').style.display = 'none';
           document.getElementById('forgotPasswordPanel').style.display = 'none';
-          clearInterval(resetTimerId);
-          resetTimerId = null;
-          resetRemaining = 0;
-          renderResetCooldown();
+          sessionStorage.removeItem(RESET_COOLDOWN_KEY);
+          syncResetCooldown();
           resetPasswordVisibility();
         }
       } catch (err) {
@@ -399,48 +460,64 @@
 
     async function doSignup(e) {
       e.preventDefault();
+      const btn = document.getElementById('btnSignupSubmit');
       const email = document.getElementById('regEmail').value.trim().toLowerCase();
       if (!email) {
         FMH.showBanner('Email address is required.', true);
         return;
       }
 
-      const res = await FMH.post({
-        action: 'register',
-        role: document.getElementById('regRole').value,
-        fullName: document.getElementById('regName').value.trim(),
-        phone: document.getElementById('regPhone').value.trim(),
-        email: email,
-        password: document.getElementById('regPass').value
-      });
+      if (btn) btn.disabled = true;
+      try {
+        const res = await FMH.post({
+          action: 'register',
+          role: document.getElementById('regRole').value,
+          fullName: document.getElementById('regName').value.trim(),
+          phone: document.getElementById('regPhone').value.trim(),
+          email: email,
+          password: document.getElementById('regPass').value
+        });
 
-      if (res.status === 'success' && res.user) {
-        user = res.user;
-        FMH.setUser(user);
-        FMH.initHeaderAndNav('profile');
-        renderProfileState();
-        FMH.showBanner('Account created successfully.');
-      } else {
-        FMH.showBanner(res.message || 'Registration failed.', true);
+        if (res && res.status === 'success' && res.user) {
+          user = res.user;
+          FMH.setUser(user);
+          FMH.initHeaderAndNav('profile');
+          renderProfileState();
+          FMH.showBanner('Account created successfully.');
+        } else {
+          FMH.showBanner((res && res.message) || 'Registration failed.', true);
+        }
+      } catch (err) {
+        FMH.showBanner('Network error during registration. Please try again.', true);
+      } finally {
+        if (btn) btn.disabled = false;
       }
     }
 
     async function doLogin(e) {
       e.preventDefault();
-      const res = await FMH.post({
-        action: 'login',
-        identifier: document.getElementById('loginId').value.trim(),
-        password: document.getElementById('loginPass').value
-      });
+      const btn = document.getElementById('btnLoginSubmit');
+      if (btn) btn.disabled = true;
+      try {
+        const res = await FMH.post({
+          action: 'login',
+          identifier: document.getElementById('loginId').value.trim(),
+          password: document.getElementById('loginPass').value
+        });
 
-      if (res.status === 'success' && res.user) {
-        user = res.user;
-        FMH.setUser(user);
-        FMH.initHeaderAndNav('profile');
-        renderProfileState();
-        FMH.showBanner('Logged in successfully.');
-      } else {
-        FMH.showBanner(res.message || 'Login failed.', true);
+        if (res && res.status === 'success' && res.user) {
+          user = res.user;
+          FMH.setUser(user);
+          FMH.initHeaderAndNav('profile');
+          renderProfileState();
+          FMH.showBanner('Logged in successfully.');
+        } else {
+          FMH.showBanner((res && res.message) || 'Login failed.', true);
+        }
+      } catch (err) {
+        FMH.showBanner('Network error during login. Please try again.', true);
+      } finally {
+        if (btn) btn.disabled = false;
       }
     }
 
@@ -451,6 +528,48 @@
       FMH.initHeaderAndNav('profile');
       renderProfileState();
       FMH.showBanner('Logged out.');
+    }
+
+    function readPendingVerification() {
+      try {
+        const raw = sessionStorage.getItem(PENDING_VERIF_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || !parsed.paymentReference) return null;
+        return parsed;
+      } catch (_) {
+        sessionStorage.removeItem(PENDING_VERIF_KEY);
+        return null;
+      }
+    }
+
+    function savePendingVerification(record) {
+      sessionStorage.setItem(PENDING_VERIF_KEY, JSON.stringify({
+        ...record,
+        savedAt: record.savedAt || Date.now()
+      }));
+      renderPendingVerificationBox();
+    }
+
+    function clearPendingVerification() {
+      sessionStorage.removeItem(PENDING_VERIF_KEY);
+      renderPendingVerificationBox();
+    }
+
+    function renderPendingVerificationBox() {
+      const box = document.getElementById('pendingVerificationBox');
+      const meta = document.getElementById('pendingVerificationMeta');
+      if (!box || !meta) return;
+
+      const pending = readPendingVerification();
+      if (!pending || !user || (pending.userId && pending.userId !== user.userId)) {
+        box.style.display = 'none';
+        return;
+      }
+
+      const amt = Number(pending.paymentAmount || 0).toLocaleString();
+      meta.textContent = `Ref: ${pending.paymentReference} • ₦${amt} • ID/CAC: ${pending.idOrCacRef || '—'}`;
+      box.style.display = 'block';
     }
 
     function updateVerifyButtonVisibility() {
@@ -488,11 +607,12 @@
 
     function payAndSubmitVerification(e) {
       e.preventDefault();
-      if (!user) return;
+      if (!user || isVerificationInFlight) return;
 
       const idOrCacRef = document.getElementById('verifyIdRef').value.trim();
       const email = document.getElementById('verifyEmail').value.trim();
       const notes = document.getElementById('verifyNotes').value.trim();
+      const submitBtn = document.getElementById('btnSubmitVerify');
 
       if (!idOrCacRef || !email) {
         FMH.showBanner('Please enter your ID/CAC reference and email.', true);
@@ -504,12 +624,30 @@
         return;
       }
 
+      isVerificationInFlight = true;
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Opening Paystack...';
+      }
+
+      const reference = 'FMH-VER-' + Date.now();
+      const draftRecord = {
+        userId: user.userId,
+        fullName: user.fullName,
+        phone: user.phone,
+        listerRole: user.role,
+        idOrCacRef: idOrCacRef,
+        paymentAmount: currentVerifyFee,
+        paymentReference: reference,
+        notes: notes
+      };
+
       const handler = PaystackPop.setup({
         key: PAYSTACK_PUBLIC_KEY,
         email: email,
         amount: Math.round(currentVerifyFee * 100),
         currency: 'NGN',
-        ref: 'FMH-VER-' + Date.now(),
+        ref: reference,
         metadata: {
           custom_fields: [
             { display_name: 'User ID', variable_name: 'user_id', value: user.userId },
@@ -518,9 +656,17 @@
           ]
         },
         callback: function(response) {
-          saveVerificationAfterPayment(response.reference, idOrCacRef, notes);
+          const finalRef = (response && response.reference) || reference;
+          const record = { ...draftRecord, paymentReference: finalRef };
+          savePendingVerification(record);
+          saveVerificationAfterPayment(record);
         },
         onClose: function() {
+          isVerificationInFlight = false;
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Pay & Submit Verification';
+          }
           FMH.showBanner('Payment cancelled.', true);
         }
       });
@@ -528,38 +674,75 @@
       handler.openIframe();
     }
 
-    async function saveVerificationAfterPayment(paymentReference, idOrCacRef, notes) {
+    async function saveVerificationAfterPayment(record) {
       const btn = document.getElementById('btnSubmitVerify');
-      btn.disabled = true;
-      btn.textContent = 'Saving application...';
+      const retryBtn = document.getElementById('btnRetryVerification');
+      isVerificationInFlight = true;
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Saving application...';
+      }
+      if (retryBtn) {
+        retryBtn.disabled = true;
+        retryBtn.textContent = 'Retrying...';
+      }
 
       try {
         const res = await FMH.post({
           action: 'submitVerification',
-          userId: user.userId,
-          fullName: user.fullName,
-          phone: user.phone,
-          listerRole: user.role,
-          idOrCacRef: idOrCacRef,
-          paymentAmount: currentVerifyFee,
-          paymentReference: paymentReference,
-          notes: notes
+          userId: record.userId,
+          fullName: record.fullName,
+          phone: record.phone,
+          listerRole: record.listerRole,
+          idOrCacRef: record.idOrCacRef,
+          paymentAmount: record.paymentAmount,
+          paymentReference: record.paymentReference,
+          notes: record.notes
         });
 
         if (res && res.status === 'success') {
+          clearPendingVerification();
           document.getElementById('verificationForm').reset();
           toggleVerifyForm(false);
           FMH.showBanner(res.message || 'Verification application submitted! Pending admin confirmation.');
           renderProfileState();
         } else {
-          FMH.showBanner((res && res.message) || 'Payment succeeded, but saving failed. Reference: ' + paymentReference, true);
+          const msg = (res && res.message) || '';
+          const isDuplicate = msg.toLowerCase().includes('already been submitted');
+          if (isDuplicate) {
+            clearPendingVerification();
+            FMH.showBanner(msg, true);
+          } else {
+            savePendingVerification(record);
+            FMH.showBanner(
+              (msg || 'Payment succeeded, but saving failed.') + ' Ref: ' + record.paymentReference + ' — use Retry Verification Save.',
+              true
+            );
+          }
         }
       } catch (err) {
-        FMH.showBanner('Payment succeeded (Ref: ' + paymentReference + '), but network error occurred while saving.', true);
+        savePendingVerification(record);
+        FMH.showBanner(
+          'Payment succeeded (Ref: ' + record.paymentReference + '), but network dropped. Use Retry Verification Save.',
+          true
+        );
       } finally {
-        btn.disabled = false;
-        btn.textContent = 'Pay & Submit Verification';
+        isVerificationInFlight = false;
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = 'Pay & Submit Verification';
+        }
+        if (retryBtn) {
+          retryBtn.disabled = false;
+          retryBtn.textContent = 'Retry Verification Save';
+        }
       }
+    }
+
+    async function retryPendingVerification() {
+      const pending = readPendingVerification();
+      if (!pending || !user) return;
+      await saveVerificationAfterPayment(pending);
     }
 
     async function refreshVerificationStatus() {
@@ -593,6 +776,7 @@
       document.getElementById('pMeta').textContent = `${user.role} • ${user.phone}`;
       document.getElementById('pBadge').textContent = user.badgeLabel || user.verified || 'Standard';
       updateVerifyButtonVisibility();
+      renderPendingVerificationBox();
       refreshVerificationStatus();
 
       try {
