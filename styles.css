@@ -1164,3 +1164,45 @@ textarea {
     font-size: 1.08rem;
   }
 }
+.pw-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.pw-wrap input {
+  width: 100%;
+  padding-right: 44px;
+}
+
+.pw-toggle {
+  position: absolute;
+  right: 8px;
+  background: transparent;
+  border: 0;
+  color: inherit;
+  opacity: 0.75;
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 6px 8px;
+  cursor: pointer;
+}
+
+.pw-toggle:hover,
+.pw-toggle:focus-visible {
+  opacity: 1;
+}
+
+.resend-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.resend-btn[disabled] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
