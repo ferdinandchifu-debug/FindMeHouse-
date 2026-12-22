@@ -65,6 +65,12 @@
       margin-top: 8px;
     }
 
+    .notif-toggle-row {
+      margin-top: 10px;
+      display: flex;
+      justify-content: center;
+    }
+
     .contact-meta {
       margin: 4px 0;
     }
@@ -308,11 +314,14 @@
     const RESET_COOLDOWN_SECONDS = 60;
     const PENDING_VERIF_KEY = 'fmh_pending_verification_v1';
     const RESET_COOLDOWN_KEY = 'fmh_reset_cooldown_until_v1';
+    const NOTIF_PREVIEW_LIMIT = 3;
 
     let currentVerifyFee = 5000;
     let user = FMH.getUser();
     let resetTimerId = null;
     let isVerificationInFlight = false;
+    let notificationsCache = [];
+    let showAllNotifications = false;
 
     FMH.initHeaderAndNav('profile');
     initPasswordToggles();
@@ -569,11 +578,48 @@
 
     function logout() {
       user = null;
+      notificationsCache = [];
+      showAllNotifications = false;
       FMH.setUser(null);
       resetPasswordVisibility();
       FMH.initHeaderAndNav('profile');
       renderProfileState();
       FMH.showBanner('Logged out.');
+    }
+
+    function renderNotificationsList(list) {
+      const el = document.getElementById('notifList');
+      if (!el) return;
+
+      if (!list || !list.length) {
+        el.innerHTML = `<p class="muted">No notifications yet.</p>`;
+        return;
+      }
+
+      const visible = showAllNotifications ? list : list.slice(0, NOTIF_PREVIEW_LIMIT);
+      const hiddenCount = Math.max(0, list.length - NOTIF_PREVIEW_LIMIT);
+
+      const itemsHtml = visible.map(n => `
+        <div class="thread-item" style="cursor:default;">
+          <strong>${FMH.escapeHtml(n.Title)}</strong>
+          <p class="muted" style="margin-top:3px;">${FMH.escapeHtml(n.Body)}</p>
+        </div>
+      `).join('');
+
+      const toggleHtml = hiddenCount > 0 ? `
+        <div class="notif-toggle-row">
+          <button type="button" class="btn btn-outline btn-sm" onclick="toggleAllNotifications()">
+            ${showAllNotifications ? 'Show less' : `Show all (${list.length})`}
+          </button>
+        </div>
+      ` : '';
+
+      el.innerHTML = itemsHtml + toggleHtml;
+    }
+
+    function toggleAllNotifications() {
+      showAllNotifications = !showAllNotifications;
+      renderNotificationsList(notificationsCache);
     }
 
     function readPendingVerification() {
@@ -812,6 +858,8 @@
       if (!user) {
         card.style.display = 'none';
         if (authCard) authCard.style.display = 'block';
+        notificationsCache = [];
+        showAllNotifications = false;
         document.getElementById('notifList').innerHTML = `<p class="muted">Sign in to view notifications.</p>`;
         return;
       }
@@ -842,13 +890,9 @@
           document.getElementById('savedCountBadge').textContent = saved.savedIds.length;
         }
         if (notif.status === 'success') {
-          const list = notif.notifications || [];
-          document.getElementById('notifList').innerHTML = list.length ? list.map(n => `
-            <div class="thread-item" style="cursor:default;">
-              <strong>${FMH.escapeHtml(n.Title)}</strong>
-              <p class="muted" style="margin-top:3px;">${FMH.escapeHtml(n.Body)}</p>
-            </div>
-          `).join('') : `<p class="muted">No notifications yet.</p>`;
+          notificationsCache = notif.notifications || [];
+          showAllNotifications = false;
+          renderNotificationsList(notificationsCache);
 
           if ((notif.unreadCount || 0) > 0) {
             FMH.post({ action: 'markNotificationRead', userId: user.userId }).catch(() => {});
