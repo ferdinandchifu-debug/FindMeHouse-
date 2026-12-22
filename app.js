@@ -1,11 +1,41 @@
 const FMH_API_URL = 'https://script.google.com/macros/s/AKfycby4zsA04kKRbN7UbVZ_6sIFcsoWRVaRdN9vMFjBp8vlpfqcaP9YUn4gk6GuxZlgH5nGTg/exec';
 const FMH_DEFAULT_IMG = 'https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=800&q=80';
 
+let _fmhBannerTimer = null;
+
+async function _fmhParseJsonResponse(res) {
+  const raw = await res.text();
+  let data = null;
+  if (raw) {
+    try {
+      data = JSON.parse(raw);
+    } catch (_) {
+      data = null;
+    }
+  }
+
+  if (!res.ok) {
+    const msg = (data && data.message) || `Request failed (HTTP ${res.status}).`;
+    const err = new Error(msg);
+    err.status = res.status;
+    err.data = data;
+    throw err;
+  }
+
+  if (!data || typeof data !== 'object') {
+    const err = new Error('Unexpected non-JSON response from server.');
+    err.raw = raw;
+    throw err;
+  }
+
+  return data;
+}
+
 const FMH = {
   async get(params) {
     const qs = new URLSearchParams(params).toString();
-    const res = await fetch(`${FMH_API_URL}?${qs}`);
-    return res.json();
+    const res = await fetch(`${FMH_API_URL}?${qs}`, { cache: 'no-store' });
+    return _fmhParseJsonResponse(res);
   },
 
   async post(payload) {
@@ -14,7 +44,7 @@ const FMH = {
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify(payload)
     });
-    return res.json();
+    return _fmhParseJsonResponse(res);
   },
 
   requestPasswordReset(email) {
@@ -42,8 +72,10 @@ const FMH = {
   },
 
   setUser(user) {
-    if (user) localStorage.setItem('fmh_user', JSON.stringify(user));
-    else localStorage.removeItem('fmh_user');
+    try {
+      if (user) localStorage.setItem('fmh_user', JSON.stringify(user));
+      else localStorage.removeItem('fmh_user');
+    } catch (e) {}
   },
 
   getSavedIds() {
@@ -55,7 +87,9 @@ const FMH = {
   },
 
   setSavedIds(ids) {
-    localStorage.setItem('fmh_saved_ids', JSON.stringify(ids || []));
+    try {
+      localStorage.setItem('fmh_saved_ids', JSON.stringify(ids || []));
+    } catch (e) {}
   },
 
   formatPrice(num) {
@@ -95,7 +129,11 @@ const FMH = {
     if (!el) return;
     el.textContent = msg;
     el.className = `banner show ${isError ? 'banner-err' : 'banner-ok'}`;
-    setTimeout(() => { el.className = 'banner'; }, 4500);
+    if (_fmhBannerTimer) clearTimeout(_fmhBannerTimer);
+    _fmhBannerTimer = setTimeout(() => {
+      el.className = 'banner';
+      _fmhBannerTimer = null;
+    }, 4500);
   },
 
   initHeaderAndNav(activeTab) {
